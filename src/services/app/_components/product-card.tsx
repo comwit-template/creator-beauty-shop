@@ -1,19 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import type { ProductView } from "@/lib/commerce";
+import { saleAt, saleLabel, type ProductView } from "@/lib/commerce";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { disclosureOf } from "./disclosure";
+import { useNow } from "./use-now";
 
-/**
- * 상품 카드 최소 골격(목록·홈 공용). 파생 프로젝트가 브랜드에 맞게 고친다.
- * 정식 상세 주소로 가는 평범한 `<Link>` 다 — 클릭 액션이 없다. 상세는 detail 모델의 `seed` 가 list 캐시에서 이 항목을 찾아
- * 바로 그린다(state.ai.md → Detail seed).
- */
-export function ProductCard({ product }: { product: ProductView }) {
+/** 상품 카드(목록·홈 공용). 상태 한 줄은 공구 일정과 지금 시각에서 나온다. 번호를 주면 사진 위에 놓인다. */
+export function ProductCard({
+  product,
+  number,
+}: {
+  product: ProductView;
+  number?: number;
+}) {
   const image = product.images[0];
+  const now = useNow(product.asOf);
+  const sale = saleAt(product.rounds, now);
+  const label = saleLabel(sale, now);
+  const disclosed = disclosureOf(product);
   return (
-    <Link href={`/products/${product.id}`} className="block">
-      <div className="aspect-[3/4] w-full overflow-hidden rounded-card bg-muted">
+    <Link
+      href={`/products/${product.id}`}
+      className="mg-card"
+      data-state={sale.state}
+    >
+      <span className="mg-card-photo">
         {image ? (
           <img
             src={image.thumb ?? image.url}
@@ -22,12 +34,14 @@ export function ProductCard({ product }: { product: ProductView }) {
             alt=""
             loading="lazy"
             decoding="async"
-            className="size-full object-cover"
           />
         ) : null}
-      </div>
-      <p className="mt-3 line-clamp-2 text-body">{product.name}</p>
-      <p className="mt-1 text-label">{product.priceLabel}</p>
+        {number ? <i className="mg-number">{number}</i> : null}
+      </span>
+      {disclosed && <small className="mg-card-label">{disclosed.label}</small>}
+      <span className="mg-card-name">{product.name}</span>
+      <span className="mg-card-price">{product.priceLabel}</span>
+      {label && <span className="mg-card-when">{label}</span>}
     </Link>
   );
 }
@@ -36,9 +50,10 @@ export function ProductCard({ product }: { product: ProductView }) {
 export function ProductCardBones() {
   return (
     <div aria-hidden>
-      <Skeleton className="aspect-[3/4] w-full rounded-card" />
-      <Skeleton className="mt-3 h-5 w-3/4" />
-      <Skeleton className="mt-1 h-5 w-16" />
+      <Skeleton className="aspect-[4/5] w-full" />
+      <Skeleton className="mt-4 h-4 w-12" />
+      <Skeleton className="mt-2 h-5 w-3/4" />
+      <Skeleton className="mt-2 h-5 w-20" />
     </div>
   );
 }

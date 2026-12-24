@@ -1,4 +1,13 @@
-import { formatMoney, type CartView, type OrderView } from "@/lib/commerce";
+import {
+  alertSchema,
+  canBuy,
+  formatMoney,
+  momentLabel,
+  saleAt,
+  type CartView,
+  type OrderView,
+} from "@/lib/commerce";
+import type { AlertsAPI } from "@/services/app/api/alerts";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { CustomerOrdersAPI } from "@/services/app/api/orders";
 import type { UserAPI } from "@/services/app/api/user";
@@ -9,6 +18,7 @@ const SHIPPING_FEE = 3000;
 const FREE_SHIPPING_FROM = 50000;
 const CART = "sample-shop:cart";
 const ORDERS = "sample-shop:orders";
+const ALERTS = "sample-shop:alerts";
 
 /** 로그인 없이 쓰는 견본 손님. 장바구니와 주문 화면이 로그인한 손님과 같은 길로 열린다. */
 export const sampleUser: UserAPI = {
@@ -27,8 +37,15 @@ const quantities = () => read<Record<string, number>>(CART, {});
 export const sampleCart: CartAPI = {
   async find(): Promise<CartView> {
     const saved = quantities();
-    const items: CartView["items"] = sampleData.products.flatMap((product) =>
-      product.skus
+    const asOf = Date.now();
+    const items: CartView["items"] = sampleData.products.flatMap((product) => {
+      const sale = saleAt(product.rounds, asOf);
+      const total = product.skus.reduce(
+        (sum, sku) => sum + (saved[sku.id] ?? 0),
+        0,
+      );
+      const allowance = sale.round?.customerLimit ?? 99;
+      return product.skus
         .filter((sku) => saved[sku.id] > 0)
         .map((sku) => ({
           skuId: sku.id,
@@ -49,9 +66,17 @@ export const sampleCart: CartAPI = {
           available: sku.available,
           unitPrice: sku.price,
           priceLabel: sku.priceLabel,
-          purchasable: sku.available >= saved[sku.id],
-        })),
-    );
+          purchasable:
+            sku.available >= saved[sku.id] &&
+            canBuy(sale) &&
+            total <= allowance,
+          rounds: product.rounds,
+          limit: Math.max(
+            0,
+            Math.min(99, sku.available, allowance - total + saved[sku.id]),
+          ),
+        }));
+    });
     const subtotal = items.reduce(
       (sum, line) => sum + line.unitPrice * line.quantity,
       0,
@@ -61,6 +86,7 @@ export const sampleCart: CartAPI = {
     const total = subtotal + shippingFee;
     return {
       items,
+      asOf,
       subtotal,
       shippingFee,
       total,
@@ -68,14 +94,32 @@ export const sampleCart: CartAPI = {
     };
   },
   async setQuantity(skuId, quantity) {
-    const sku = sampleData.products
-      .flatMap((product) => product.skus)
-      .find((entry) => entry.id === skuId);
-    if (!sku || !Number.isInteger(quantity) || quantity < 0)
+    const product = sampleData.products.find((entry) =>
+      entry.skus.some((sku) => sku.id === skuId),
+    );
+    const sku = product?.skus.find((entry) => entry.id === skuId);
+    if (!product || !sku || !Number.isInteger(quantity) || quantity < 0)
       throw new Error("수량을 확인해 주세요.");
     if (quantity > sku.available)
       throw new Error(`한 번에 ${sku.available}개까지 담을 수 있어요.`);
     const { [skuId]: _previous, ...rest } = quantities();
+    if (quantity) {
+      // 실제 상점의 requireOpen 과 같은 규칙이다.
+      const sale = saleAt(product.rounds, Date.now());
+      if (!canBuy(sale))
+        throw new Error(
+          sale.state === "soon" && sale.round
+            ? `아직 열지 않았어요. ${momentLabel(sale.round.opensAt, Date.now())}에 열려요.`
+            : "공동구매가 마감됐어요.",
+        );
+      const limit = sale.round?.customerLimit;
+      const total = product.skus.reduce(
+        (sum, entry) => sum + (rest[entry.id] ?? 0),
+        quantity,
+      );
+      if (limit && total > limit)
+        throw new Error(`한 사람이 ${limit}개까지 살 수 있어요.`);
+    }
     write(CART, quantity ? { ...rest, [skuId]: quantity } : rest);
   },
 };
@@ -153,6 +197,7 @@ export const sampleOrders: CustomerOrdersAPI & {
         refundedQuantity: 0,
         refundableQuantity: 0,
         image: line.image,
+        shipsOn: saleAt(line.rounds, now.getTime()).round?.shipsOn ?? null,
       })),
       payment: null,
       refunds: [],
@@ -162,5 +207,23 @@ export const sampleOrders: CustomerOrdersAPI & {
     write(ORDERS, [order, ...savedOrders()].slice(0, 10));
     write(CART, {});
     return id;
+  },
+};
+
+const savedAlerts = () => read<string[]>(ALERTS, []);
+
+/** 다음에 열 때 알려 달라는 신청. 번호는 어디에도 남기지 않고 신청한 상품만 기억한다. */
+export const sampleAlerts: AlertsAPI = {
+  mine: async () => savedAlerts(),
+  async request(input) {
+    const result = alertSchema.safeParse(input);
+    if (!result.success) throw new Error(result.error.issues[0].message);
+    write(ALERTS, [...new Set([...savedAlerts(), input.productId])]);
+  },
+  async cancel(productId) {
+    write(
+      ALERTS,
+      savedAlerts().filter((id) => id !== productId),
+    );
   },
 };

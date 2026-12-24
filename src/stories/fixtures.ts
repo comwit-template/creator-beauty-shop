@@ -27,6 +27,8 @@ export const product: ProductView = {
   statusLabel: "판매 중",
   images: [],
   detail: emptyProductDetail(),
+  rounds: [],
+  asOf: Date.parse("2026-10-14T09:00:00+09:00"),
   createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
   priceLabel: formatPriceRange([29000]),
   skus: [
@@ -171,10 +173,13 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+    creator: sampleData.home.creator ?? undefined,
   },
   cart: {},
 };

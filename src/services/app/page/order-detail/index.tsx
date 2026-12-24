@@ -1,4 +1,5 @@
 "use client";
+import { longDay } from "@/lib/commerce";
 import { useOrders } from "@/services/app/state/orders";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
@@ -25,12 +26,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </p>
     );
   return (
-    <main className="shop-section">
+    <main className="shop-section mg-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
       <p>
         {order.number} · {order.createdLabel}
       </p>
-      <p className="mt-3">
+      <p className="mg-status">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
       <ul className="shop-cart-list">
@@ -42,7 +43,6 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
                 width={item.image.width}
                 height={item.image.height}
                 alt=""
-                className="w-20"
               />
             )}
             <div>
@@ -50,12 +50,13 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
               <p>
                 {item.optionLabel} · {item.quantity}개
               </p>
+              {item.shipsOn && <p>{longDay(item.shipsOn)}에 보내요</p>}
               <strong>{item.priceLabel}</strong>
             </div>
           </li>
         ))}
       </ul>
-      <dl className="my-8 grid gap-3">
+      <dl className="mg-totals">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>
@@ -64,7 +65,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dt>배송비</dt>
           <dd>{order.shippingLabel}</dd>
         </div>
-        <div>
+        <div data-total>
           <dt>총 결제금액</dt>
           <dd>{order.totalLabel}</dd>
         </div>

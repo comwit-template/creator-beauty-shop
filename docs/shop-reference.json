@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
+    "src/server/db/schema.ts": "efc02cad379249f1cb087d36ac0f72be3718da46d21628a968da4d9e234c569c",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -940,6 +940,103 @@
       "indexes": []
     },
     {
+      "name": "group_buys",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "opens_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "closes_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "ships_on",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "customer_limit",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "total_limit",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "group_buys_product_id_products_id_fk",
+          "columns": [
+            "product_id"
+          ],
+          "targetTable": "products",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "group_buys_product_idx",
+          "unique": false,
+          "columns": [
+            "product_id",
+            "deleted_at",
+            "closes_at"
+          ]
+        },
+        {
+          "name": "group_buys_period_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "closes_at",
+            "opens_at"
+          ]
+        }
+      ]
+    },
+    {
       "name": "inventory_movements",
       "columns": [
         {
@@ -1401,6 +1498,113 @@
       ]
     },
     {
+      "name": "open_alerts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "customer_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "open_alerts_product_id_products_id_fk",
+          "columns": [
+            "product_id"
+          ],
+          "targetTable": "products",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "open_alerts_customer_id_app_auth__user_id_fk",
+          "columns": [
+            "customer_id"
+          ],
+          "targetTable": "app_auth__user",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "open_alerts_customer_uq",
+          "unique": true,
+          "columns": [
+            "product_id",
+            "customer_id"
+          ]
+        },
+        {
+          "name": "open_alerts_status_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "product_id"
+          ]
+        },
+        {
+          "name": "open_alerts_mine_idx",
+          "unique": false,
+          "columns": [
+            "customer_id",
+            "status"
+          ]
+        }
+      ]
+    },
+    {
       "name": "order_items",
       "columns": [
         {
@@ -1419,6 +1623,12 @@
           "name": "sku_id",
           "type": "text",
           "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "group_buy_id",
+          "type": "text",
+          "nullable": true,
           "primaryKey": false
         },
         {
@@ -1502,6 +1712,16 @@
           "targetColumns": [
             "id"
           ]
+        },
+        {
+          "name": "order_items_group_buy_id_group_buys_id_fk",
+          "columns": [
+            "group_buy_id"
+          ],
+          "targetTable": "group_buys",
+          "targetColumns": [
+            "id"
+          ]
         }
       ],
       "indexes": [
@@ -1517,6 +1737,13 @@
           "unique": false,
           "columns": [
             "sku_id"
+          ]
+        },
+        {
+          "name": "order_items_group_buy_idx",
+          "unique": false,
+          "columns": [
+            "group_buy_id"
           ]
         }
       ]
@@ -2566,6 +2793,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/about/page.tsx",
+      "path": "/about",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(top-level)/account/page.tsx",
       "path": "/account",
       "intercepted": false
@@ -2628,6 +2860,11 @@
     {
       "file": "src/app/(admin)/admin/(dashboard)/settings/page.tsx",
       "path": "/admin/settings",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/calendar/page.tsx",
+      "path": "/calendar",
       "intercepted": false
     },
     {

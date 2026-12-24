@@ -27,229 +27,970 @@
   }
 }
 
-/* Storefront layout only. Data and all imagery come from the administrator. */
-.shop-header {
+:root {
+  /* 상점 테마: 옅은 라일락 회색, 흰색, 짙은 자두색. 색은 이 묶음만 바꾸면 된다. */
+  --plum: #35182c; /* 글자, 주요 버튼, 열려 있는 띠 */
+  --lilac: #cbc5d5; /* 표지 바탕, 곧 여는 띠 */
+  --haze: #f1eff4; /* 사진 자리와 옅은 바탕 */
+  --ink: var(--plum);
+  --ink-soft: #5a4552;
+  --ink-muted: #75616e;
+  --brand: var(--plum);
+  --brand-strong: #562a48;
+  --brand-ink: var(--plum);
+  --brand-surface: var(--haze);
+  --surface-subtle: var(--haze);
+  --fill: #e9e5ee;
+  --fill-strong: #dcd6e4;
+  --line: #e2dde8;
+  --line-strong: #c9c1d1;
+  --radius: 0px;
+  --card-radius: 0px;
+  --sheet-radius: 0px;
+  --pill-radius: 0px;
+  --glass-dense-opacity: 1; /* 창과 시트는 글자가 읽히게 불투명하게 */
+  --serif: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
+}
+
+/* ── 공용 ─────────────────────────────────────────── */
+.mg-serif {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.shop-home,
+.shop-section,
+.shop-detail,
+.shop-footer {
+  font-weight: 350;
+  word-break: keep-all;
+}
+.shop-section {
+  width: 100%;
+  max-width: 1360px;
+  margin: auto;
+  padding: 72px 40px;
+}
+.shop-section h2,
+.shop-page-title {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.shop-page-title {
+  margin-bottom: 32px;
+}
+.mg-heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1280px) / 2));
-  padding-top: calc(18px + env(safe-area-inset-top));
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  margin-bottom: 32px;
+}
+.mg-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.mg-more svg {
+  width: 16px;
+  stroke-width: 1.4;
+  transition: transform 0.3s;
+}
+.mg-more:hover svg {
+  transform: translateX(4px);
+}
+.mg-disclosure {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.mg-disclosure b {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--plum);
+}
+.shop-options [class*="h-10"],
+.shop-section [class*="h-10"],
+.shop-buy-bar [class*="h-10"],
+form [class*="h-10"] {
+  height: 50px;
+  font-size: 15px;
+}
+
+/* ── 머리글: 표지 위에 바로 얹힌다 ───────────────────── */
+.shop-header {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: calc(72px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(40px, calc((100% - 1280px) / 2)) 0;
+  font-size: 14px;
 }
 [data-pwa-install-banner] + .shop-header {
-  padding-top: 14px;
+  height: 72px;
+  padding-top: 0;
 }
-.shop-wordmark {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+/* 표지의 얼굴과 겹치지 않게 오른쪽 단추를 끝까지 민다. */
+.shop-header[data-home] {
+  padding-right: 40px;
 }
 .shop-header nav {
   display: flex;
-  gap: 32px;
-  font-size: 14px;
+  gap: 28px;
 }
-.shop-home {
-  max-width: 1440px;
-  margin: auto;
+.shop-header a {
+  padding-block: 8px;
+}
+.shop-header nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.shop-wordmark {
+  grid-column: 2;
+  font-family: var(--serif);
+  font-size: 21px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.mg-header-end {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+}
+.mg-header-end svg {
+  width: 20px;
+  stroke-width: 1.4;
+}
+
+/* ── 표지 ──────────────────────────────────────────── */
+.mg-cover {
+  position: relative;
+  margin-top: calc(-72px - env(safe-area-inset-top));
+  background: var(--lilac);
+}
+.mg-cover[data-empty] {
+  min-height: 620px;
 }
 .shop-banners {
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 .shop-banner {
   flex: 0 0 100%;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .shop-banner img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 480px;
-  object-fit: contain;
-}
-/* 문구가 있는 배너. 높이를 낮게 잡아 카테고리와 상품이 첫 화면에 함께 들어오게 한다. */
-.shop-banner[data-titled] {
-  position: relative;
-}
-.shop-banner[data-titled] img {
-  height: min(360px, 34vw);
+  height: clamp(660px, 50vw, 800px);
   object-fit: cover;
-  object-position: right 85%;
+  object-position: 78% 12%;
 }
-.shop-banner-text {
+.mg-masthead {
   position: absolute;
-  inset: 0 45% 0 max(20px, calc((100% - 1280px) / 2));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  color: #222;
+  top: clamp(100px, 9vw, 132px);
+  left: max(40px, calc((100% - 1280px) / 2));
+  pointer-events: none;
 }
-.shop-banner-text strong {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  word-break: keep-all;
+.mg-masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(56px, 4.7vw, 72px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
 }
-.shop-categories {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  padding: 22px max(20px, calc((100% - 1280px) / 2));
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+.mg-masthead h1 span {
+  display: block;
 }
-.shop-categories a {
+.mg-period {
+  margin-top: 26px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-variant-numeric: lining-nums;
+}
+.mg-cover-disclosure {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.mg-cover-line {
+  position: absolute;
+  bottom: 214px;
+  left: max(40px, calc((100% - 1280px) / 2));
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 24px;
+  font-size: 14px;
 }
-.shop-categories img {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
-  object-fit: cover;
+.mg-cover-line b {
+  margin-right: 10px;
+  font-weight: 500;
 }
-.shop-section {
+.mg-cover-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mg-cover-steps button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+}
+.mg-cover-steps svg {
+  width: 18px;
+  stroke-width: 1.4;
+}
+
+/* 표지 아래 끝에 걸친 이번 주 상품 */
+.mg-picks {
+  position: relative;
+  max-width: 1360px;
+  margin: -184px auto 0;
+  padding-inline: 40px;
+}
+.mg-picks ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.mg-card {
+  display: grid;
+  justify-items: start;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mg-card-photo {
+  position: relative;
+  display: block;
   width: 100%;
-  max-width: 1320px;
-  margin: auto;
-  padding: 32px 20px;
+  margin-bottom: 14px;
 }
-.shop-section > h2 {
-  font-size: 24px;
-  font-weight: 650;
-  margin-bottom: 24px;
+.mg-card-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--haze);
 }
-.shop-page-title {
-  font-size: 28px;
-  font-weight: 650;
-  margin-bottom: 28px;
+.mg-picks .mg-card-photo img {
+  outline: 5px solid #fff;
+  outline-offset: -5px;
 }
+.mg-number {
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  line-height: 1.2;
+}
+.mg-card-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.mg-card-name {
+  font-weight: 500;
+}
+.mg-card-when {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.mg-card[data-state="closed"] .mg-card-photo img {
+  opacity: 0.62;
+}
+.mg-card:hover .mg-card-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* ── 상품 격자 ─────────────────────────────────────── */
 .shop-product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 20px;
+  gap: 48px 16px;
 }
-.shop-section-photo {
-  grid-column: span 2;
-  grid-row: span 2;
-  overflow: hidden;
-  border-radius: var(--radius-card);
+.shop-product-grid.mg-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 64px 20px;
 }
-.shop-section-photo img {
+.mg-three .mg-number {
+  top: 14px;
+  left: 24px;
+  font-size: 72px;
+}
+.shop-product-grid.mg-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.shop-product-grid.mg-past {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.mg-look[data-photo] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: end;
+}
+.mg-look > img {
   width: 100%;
-  height: 100%;
+  height: auto;
+}
+.mg-look h2 {
+  margin-bottom: 32px;
+}
+.mg-look[data-photo] .shop-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 16px;
+}
+
+/* ── 메모 ──────────────────────────────────────────── */
+.mg-memos {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 96px 16px;
+  max-width: 1360px;
+  margin: auto;
+  padding: 112px 40px 64px;
+}
+.mg-memos article {
+  display: grid;
+  grid-column: 1 / 11;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: end;
+}
+.mg-memos article:nth-child(even) {
+  grid-column: 3 / 13;
+}
+.mg-memos article:nth-child(even) > a {
+  order: 2;
+}
+.mg-memos article:nth-child(even) > div {
+  text-align: right;
+  justify-items: end;
+}
+.mg-memos img {
+  width: 100%;
+  height: auto;
+}
+.mg-memos article > div {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-bottom: 8px;
+}
+.mg-memos h2 {
+  font-size: 34px;
+  font-weight: 250;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+.mg-memos article > div > p:not(.mg-disclosure) {
+  max-width: 25em;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+/* ── 곧 열려요 ─────────────────────────────────────── */
+.mg-next h2 {
+  margin-bottom: 20px;
+}
+.mg-next-list {
+  margin-top: 88px;
+}
+.mg-next li {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.mg-next li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.mg-next-day {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--serif);
+  font-size: 54px;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+.mg-next-day small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.mg-next li > a {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.mg-next li > a img {
+  width: 76px;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
 }
-.shop-footer {
-  max-width: 1320px;
-  margin: 32px auto 0;
-  padding: 28px 20px 40px;
-  border-top: 1px solid var(--border);
+.mg-next li > a span {
+  display: grid;
+  gap: 4px;
+}
+.mg-next b {
+  font-weight: 500;
+}
+
+/* ── 공구 달력 ─────────────────────────────────────── */
+.mg-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-bottom: 10px;
   font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted-foreground);
+  color: var(--ink-muted);
+}
+.mg-weekdays span {
+  padding-left: 10px;
+}
+.mg-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 30px;
+  grid-template-rows: 48px;
+  row-gap: 3px;
+  min-height: 132px;
+  padding-bottom: 14px;
+  border-top: 1px solid var(--line);
+}
+.mg-week:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.mg-day {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 4px 8px 4px 10px;
+  text-align: left;
+}
+.mg-day-number {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-variant-numeric: lining-nums;
+}
+.mg-day[data-outside] {
+  opacity: 0.4;
+}
+.mg-day[data-today] .mg-day-number {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  place-items: center;
+  border: 1px solid var(--plum);
+  border-radius: 50%;
+}
+button.mg-day {
+  cursor: pointer;
+}
+button.mg-day:hover,
+.mg-day[aria-pressed="true"] {
+  background: var(--haze);
+}
+.mg-ships {
+  display: flex;
+}
+.mg-ships img {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mg-ships img + img {
+  margin-left: -10px;
+}
+.mg-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: var(--haze);
+  color: var(--ink-muted);
+}
+.mg-band[data-start] {
+  margin-left: 6px;
+}
+.mg-band[data-end] {
+  margin-right: 6px;
+}
+.mg-band > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mg-band small {
+  font-size: 11px;
+}
+.mg-band[data-state="open"] {
+  background: var(--plum);
+  color: #fff;
+}
+.mg-band[data-state="soon"],
+.mg-band[data-state="soldout"] {
+  background: var(--lilac);
+  color: var(--plum);
+}
+.mg-band:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.mg-legend li::before {
+  display: inline-block;
+  width: 22px;
+  height: 10px;
+  margin-right: 8px;
+  content: "";
+  background: var(--haze);
+}
+.mg-legend [data-state="open"]::before {
+  background: var(--plum);
+}
+.mg-legend [data-state="soon"]::before {
+  background: var(--lilac);
+}
+.mg-legend [data-state="ship"]::before {
+  width: 10px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 50%;
+  background: none;
+}
+.mg-calendar-page > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+.mg-calendar-page h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  font-size: 92px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.mg-calendar-page h1 small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.mg-calendar-page header svg {
+  stroke-width: 1.4;
+}
+.mg-calendar-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 48px;
+  align-items: start;
+}
+.mg-agenda {
+  position: sticky;
+  top: 24px;
+}
+.shop-section .mg-agenda h2 {
+  font-size: 22px;
+}
+.mg-agenda h3 {
+  margin: 22px 0 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.mg-agenda > p {
+  margin-top: 16px;
+}
+.mg-agenda a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 15px;
+}
+.mg-agenda img {
+  width: 40px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.mg-agenda small {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+/* ── 편지와 소개 ───────────────────────────────────── */
+.mg-letter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  margin-top: 56px;
+  background: var(--haze);
+}
+.mg-letter img {
+  width: 100%;
+  height: 100%;
+  max-height: 760px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.mg-letter > div {
+  display: grid;
+  gap: 22px;
+  max-width: 27em;
+  padding: 64px 56px;
+  line-height: 1.85;
+}
+.mg-letter-line {
+  font-size: 40px;
+  font-weight: 250;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+}
+.mg-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 80px 72px;
+  align-items: end;
+  line-height: 1.9;
+}
+.mg-about img {
+  width: 100%;
+  height: auto;
+}
+.mg-about h1 {
+  margin-bottom: 28px;
+  font-size: 52px;
+  font-weight: 250;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.mg-about p {
+  max-width: 27em;
+}
+.mg-about ul {
+  display: flex;
+  gap: 24px;
+  margin-top: 28px;
+  font-family: var(--serif);
+  font-size: 18px;
+}
+.mg-about ul a {
+  border-bottom: 1px solid currentcolor;
+}
+.mg-about-rest {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 72px;
+  align-items: center;
+}
+.mg-about-rest > div {
+  display: grid;
+  gap: 28px;
+  justify-self: end;
+}
+
+/* ── 목록 화면 ─────────────────────────────────────── */
+.mg-when {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 28px;
+  font-size: 44px;
+  font-weight: 250;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.mg-when a {
+  color: #a294a5;
+}
+.mg-when a[aria-current] {
+  color: var(--plum);
+}
+.mg-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+.shop-filters {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  font-size: 15px;
+  scrollbar-width: none;
+}
+.shop-filters a {
+  flex-shrink: 0;
+  padding-block: 8px;
+  color: var(--ink-muted);
+}
+.shop-filters a[aria-current] {
+  color: var(--plum);
+  box-shadow: inset 0 -1px var(--plum);
 }
 .shop-search {
   display: flex;
-  gap: 12px;
-  margin-bottom: 28px;
-  max-width: 560px;
+  width: 240px;
+  border-bottom: 1px solid var(--line-strong);
 }
+.shop-search input {
+  padding-inline: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ── 상품 상세 ─────────────────────────────────────── */
 .shop-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 64px;
-  max-width: 1280px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 88px 72px;
+  max-width: 1360px;
   margin: auto;
-  padding: 40px 24px 80px;
+  padding: 24px 40px 96px;
 }
 .shop-gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-self: start;
 }
 .shop-gallery img {
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--haze);
+}
+.shop-gallery[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shop-product-info {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  padding-top: 8px;
 }
 .shop-product-info h1 {
-  font-size: 28px;
-  font-weight: 650;
+  margin-top: 10px;
+  font-size: 36px;
+  font-weight: 250;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
 }
 .shop-price {
-  margin-top: 18px;
-  font-size: 22px;
-  font-weight: 600;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 450;
 }
 .shop-description {
-  white-space: pre-line;
+  margin-top: 18px;
   line-height: 1.8;
+  white-space: pre-line;
+}
+.mg-schedule {
+  margin-top: 30px;
+  font-size: 15px;
+}
+.mg-schedule > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.mg-schedule > p span {
+  font-weight: 350;
+}
+.mg-schedule dl > div {
+  display: flex;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.mg-schedule dl {
+  border-bottom: 1px solid var(--line);
+}
+.mg-schedule dt {
+  width: 96px;
+  color: var(--ink-muted);
+}
+.mg-schedule dd {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+}
+.mg-schedule small {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.shop-options {
+  display: grid;
+  gap: 22px;
   margin-top: 28px;
-  color: var(--soft-foreground);
+}
+.shop-product-info .shop-options > button {
+  width: 100%;
+}
+.shop-options legend {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.mg-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mg-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--line-strong);
+  font-size: 14px;
+}
+.mg-options button[aria-pressed="true"] {
+  border-color: var(--plum);
+  box-shadow: inset 0 0 0 1px var(--plum);
+}
+.mg-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.mg-quantity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.mg-quantity > span {
+  margin-right: auto;
+}
+.mg-quantity output {
+  min-width: 28px;
+  text-align: center;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.mg-added {
+  font-size: 14px;
+}
+.mg-added a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shop-purchase-actions {
+  display: flex;
+  gap: 8px;
+}
+.shop-purchase-actions > * {
+  flex: 1;
+}
+.mg-delivery {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
 }
 .shop-story {
-  grid-column: 1 / -1;
   display: grid;
-  gap: 56px;
+  grid-column: 1 / -1;
+  gap: 88px;
   width: 100%;
-  max-width: 860px;
+  max-width: 1040px;
   margin: 0 auto;
 }
-.shop-story img {
+.shop-story h2 {
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+.mg-memo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+.mg-memo img {
   width: 100%;
   height: auto;
-  border-radius: var(--radius-card);
-  margin-bottom: 20px;
 }
-.shop-story h2 {
-  font-size: 22px;
-  font-weight: 650;
-  margin-bottom: 8px;
+.mg-memo h2 {
+  font-size: 32px;
+  font-weight: 250;
+  line-height: 1.35;
+}
+.mg-memo p {
+  line-height: 1.9;
+  white-space: pre-line;
+}
+.shop-story > section:not(.mg-memo) > img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 20px;
 }
 .shop-story table {
   width: 100%;
   border-collapse: collapse;
 }
 .shop-story :is(th, td) {
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--border);
+  padding: 13px 8px 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 350;
   text-align: left;
-  white-space: nowrap;
+}
+.shop-story thead th {
+  font-size: 13px;
+  color: var(--ink-muted);
 }
 .shop-story dl > div {
   display: flex;
   gap: 24px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
 }
 .shop-story dt {
-  flex: 0 0 96px;
-  color: var(--muted-foreground);
-}
-.shop-options {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 32px;
-}
-.shop-options legend {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-.shop-purchase-actions {
-  display: flex;
-  gap: 12px;
-}
-.shop-purchase-actions > * {
-  flex: 1;
+  flex: 0 0 140px;
+  color: var(--ink-muted);
 }
 /* Give sticky actions a full-height parent even on a short product.
    The action row owns the bottom inset and reserves its own space in flow. */
@@ -271,147 +1012,558 @@
 .shop-buy-bar {
   position: sticky;
   bottom: 0;
-  margin-top: auto;
-  flex: none;
   z-index: var(--z-appbar);
   display: flex;
-  justify-content: space-between;
+  flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  margin-top: auto;
+  padding: 10px max(20px, env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
   background: var(--background);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.shop-buy-bar > button {
+  min-width: 156px;
+}
+
+/* ── 장바구니, 주문, 계정 ──────────────────────────── */
+.mg-narrow {
+  max-width: 880px;
+}
+.mg-order {
+  max-width: 560px;
 }
 .shop-cart-list > li {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   padding: 24px 0;
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
-.shop-cart-list > li > div {
+.shop-cart-list > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.shop-cart-list > li > div:not(.mg-quantity) {
   flex: 1;
 }
+.shop-section .shop-cart-list h2 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.shop-cart-list p {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.shop-cart-list p.mg-blocked {
+  color: var(--destructive-strong);
+}
 .shop-cart-list img {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-control);
+  width: 88px;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
 }
-.shop-cart-list input {
-  width: 80px;
+.shop-cart-list .mg-quantity > span {
+  display: none;
 }
-.shop-cart-total {
+.mg-totals {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0 auto;
+  max-width: 380px;
+}
+.mg-totals > div {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 0;
+  justify-content: space-between;
+}
+.mg-totals > div[data-total] {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+}
+.mg-totals > :is(a, button) {
+  margin-top: 14px;
 }
 .shop-order-list li a {
   display: flex;
-  gap: 20px;
   flex-wrap: wrap;
+  gap: 20px;
   padding: 24px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
+}
+.mg-links {
+  margin: 28px 0;
+}
+.mg-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+.mg-links a:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.mg-links svg {
+  width: 17px;
+  stroke-width: 1.4;
+}
+.mg-status {
+  margin: 12px 0 28px;
+}
+.mg-alert-form {
+  word-break: keep-all;
 }
 .shop-auth {
   max-width: 460px;
   margin: auto;
-  padding: 40px 24px;
+  padding: 72px 24px;
 }
 .shop-empty {
-  padding: 40px 0;
   display: grid;
+  justify-items: start;
   gap: 24px;
+  padding: 24px 0 120px;
 }
 .shop-loading {
+  min-height: 60vh;
   padding: 32px;
 }
-@media (max-width: 768px) {
-  .shop-product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 12px;
+.shop-footer {
+  display: grid;
+  gap: 22px;
+  width: calc(100% - 80px);
+  max-width: 1280px;
+  margin: 72px auto 0;
+  padding: 40px 0 64px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+.shop-footer strong {
+  font-size: 24px;
+  color: var(--plum);
+}
+.shop-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+  color: var(--plum);
+}
+.mg-letter + .shop-footer {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* ── 좁은 PC 와 태블릿 ─────────────────────────────── */
+@media (max-width: 1100px) {
+  .shop-banner img {
+    height: 600px;
   }
-  .shop-section {
-    padding: 24px 16px;
+  .mg-cover-line {
+    bottom: 136px;
   }
-  .shop-header {
-    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+  .mg-picks {
+    max-width: none;
+    margin-top: -112px;
+    padding-inline: 0;
   }
-  .shop-wordmark {
-    font-size: 20px;
+  .mg-picks ol {
+    grid-template-columns: none;
+    grid-auto-columns: 184px;
+    grid-auto-flow: column;
+    gap: 10px;
+    overflow-x: auto;
+    padding-inline: 40px;
+    scroll-padding-inline: 40px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .mg-picks li {
+    scroll-snap-align: start;
+  }
+  .mg-calendar-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mg-agenda {
+    position: static;
   }
   .shop-detail {
-    display: block;
-    padding: 0;
+    gap: 64px 40px;
+  }
+  .mg-look[data-photo] {
+    gap: 40px;
+  }
+  .shop-product-grid.mg-five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── 휴대폰 ────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .shop-section {
+    padding: 44px 20px;
+  }
+  .shop-section h2,
+  .shop-page-title {
+    font-size: 25px;
+  }
+  .shop-page-title {
+    margin-bottom: 22px;
+  }
+  .mg-heading {
+    margin-bottom: 20px;
+  }
+  .shop-header,
+  .shop-header[data-home],
+  [data-pwa-install-banner] + .shop-header {
+    grid-template-columns: auto 1fr;
+    padding-inline: 20px;
+    font-size: 14px;
+  }
+  .shop-header {
+    height: calc(56px + env(safe-area-inset-top));
+  }
+  [data-pwa-install-banner] + .shop-header {
+    height: 56px;
+  }
+  .shop-wordmark {
+    grid-column: 1;
+    font-size: 19px;
+  }
+  .mg-header-end {
+    grid-column: 2;
+  }
+  .mg-cover {
+    margin-top: calc(-56px - env(safe-area-inset-top));
+  }
+  .mg-cover[data-empty] {
+    min-height: 480px;
+  }
+  .shop-banner img {
+    height: auto;
+    min-height: 420px;
+    aspect-ratio: 4 / 5;
+    object-position: 60% 30%;
+  }
+  .mg-masthead {
+    top: calc(22px + env(safe-area-inset-top));
+    left: 20px;
+  }
+  .mg-masthead h1 {
+    font-size: 44px;
+    line-height: 1;
+  }
+  .mg-period {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .mg-cover-disclosure {
+    max-width: 13em;
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .mg-cover-line {
+    bottom: 92px;
+    left: 20px;
+  }
+  .mg-cover-line > a {
+    display: none;
+  }
+  .mg-cover-steps {
+    margin-left: -10px;
+  }
+  .mg-picks {
+    margin-top: -76px;
+  }
+  .mg-picks ol {
+    grid-auto-columns: 136px;
+    gap: 6px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+  }
+  .mg-picks .mg-card {
+    font-size: 14px;
+  }
+  .mg-picks .mg-card-photo {
+    margin-bottom: 9px;
+  }
+  .mg-picks .mg-card-photo img {
+    outline-width: 4px;
+    outline-offset: -4px;
+  }
+  .mg-number {
+    top: 6px;
+    left: 13px;
+    font-size: 32px;
+  }
+  .mg-card-when {
+    font-size: 12.5px;
+  }
+  .shop-product-grid,
+  .shop-product-grid.mg-past,
+  .shop-product-grid.mg-three,
+  .mg-look[data-photo] .shop-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 10px;
+  }
+  /* 이번 주 목록은 첫 상품을 크게 놓는다. */
+  .mg-three > li:first-child {
+    grid-column: 1 / -1;
+  }
+  .mg-three > li:first-child:nth-last-child(even) ~ li:last-child {
+    grid-column: 1 / -1;
+  }
+  .mg-three .mg-number {
+    top: 6px;
+    left: 14px;
+    font-size: 40px;
+  }
+  .mg-three > li:first-child .mg-number {
+    font-size: 72px;
+  }
+  .shop-product-grid.mg-five {
+    grid-template-columns: none;
+    grid-auto-columns: 148px;
+    grid-auto-flow: column;
+    margin-inline: -20px;
+    overflow-x: auto;
+    padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .mg-look[data-photo] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .mg-look > img {
+    width: calc(100% + 40px);
+    max-width: none;
+    margin-inline: -20px;
+  }
+  .mg-look h2 {
+    margin-bottom: 22px;
+  }
+  .mg-memos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding: 64px 20px 24px;
+  }
+  .mg-memos article,
+  .mg-memos article:nth-child(even) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .mg-memos article:nth-child(even) > a {
+    order: 0;
+    padding-left: 56px;
+  }
+  .mg-memos article:nth-child(odd) > a {
+    padding-right: 56px;
+  }
+  .mg-memos article > a {
+    margin-inline: -20px;
+  }
+  .mg-memos article:nth-child(even) > div {
+    padding-left: 36px;
+    justify-items: start;
+    text-align: left;
+  }
+  .mg-memos article > div {
+    gap: 12px;
+  }
+  .mg-memos h2 {
+    font-size: 26px;
+  }
+  .mg-next li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 18px 0;
+  }
+  .mg-next li > a {
+    grid-column: 1;
+    gap: 14px;
+  }
+  .mg-next-day {
+    grid-column: 1 / -1;
+    font-size: 40px;
+  }
+  .mg-next li > a img {
+    width: 56px;
+  }
+  .mg-next-list {
+    margin-top: 56px;
+  }
+  .mg-weekdays span {
+    padding-left: 5px;
+  }
+  .mg-week {
+    grid-auto-rows: 21px;
+    grid-template-rows: 40px;
+    row-gap: 2px;
+    min-height: 92px;
+    padding-bottom: 10px;
+  }
+  .mg-day {
+    padding: 2px 2px 2px 5px;
+  }
+  .mg-day-number {
+    font-size: 16px;
+  }
+  .mg-day[data-today] .mg-day-number {
+    width: 25px;
+    height: 25px;
+    margin-left: -4px;
+  }
+  .mg-ships img {
+    width: 20px;
+    height: 20px;
+    border-width: 1px;
+  }
+  .mg-ships img + img {
+    display: none;
+  }
+  .mg-band {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .mg-band[data-start] {
+    margin-left: 2px;
+  }
+  .mg-band[data-end] {
+    margin-right: 2px;
+  }
+  .mg-band small {
+    display: none;
+  }
+  .mg-calendar-page > header {
+    margin-bottom: 22px;
+  }
+  .mg-calendar-page h1 {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 54px;
+  }
+  .mg-calendar-page h1 small {
+    font-size: 14px;
+  }
+  .mg-calendar-body {
+    gap: 28px;
+  }
+  .mg-letter,
+  .mg-about,
+  .mg-about-rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mg-letter {
+    margin-top: 24px;
+  }
+  .mg-letter > div {
+    gap: 16px;
+    padding: 36px 20px 44px;
+  }
+  .mg-letter-line {
+    font-size: 32px;
+  }
+  .mg-about {
+    gap: 28px;
+  }
+  .mg-about > img {
+    width: calc(100% + 40px);
+    max-width: none;
+    margin: -44px -20px 0;
+  }
+  .mg-about h1 {
+    margin-bottom: 18px;
+    font-size: 36px;
+  }
+  .mg-about-rest {
+    gap: 28px;
+  }
+  .mg-when {
+    gap: 18px;
+    margin-bottom: 14px;
+    font-size: 30px;
+  }
+  .mg-filter-row {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .shop-search {
+    width: 100%;
   }
   .shop-detail > .shop-gallery,
   .shop-detail > .shop-product-info {
     flex: none;
   }
   .shop-product-info {
-    padding: 24px 20px;
+    position: static;
+    padding: 22px 20px;
+  }
+  .shop-product-info h1 {
+    font-size: 28px;
   }
   .shop-gallery {
-    flex-direction: row;
+    display: flex;
+    gap: 0;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    gap: 0;
+    scrollbar-width: none;
   }
   .shop-gallery img {
     flex: 0 0 100%;
     min-width: 0;
     scroll-snap-align: start;
-    object-fit: contain;
   }
-  .shop-categories {
-    padding: 16px;
-    gap: 18px;
-  }
-  .shop-categories a:has(img) {
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-  }
-  .shop-banner[data-titled] img {
-    height: 190px;
-  }
-  .shop-banner-text {
-    position: static;
-    padding: 24px 20px 4px;
-    gap: 6px;
-  }
-  .shop-banner-text strong {
-    font-size: 24px;
-  }
-  .shop-section-photo {
-    grid-row: auto;
-    aspect-ratio: 4 / 3;
+  /* 사진이 더 있으면 다음 사진을 살짝 보여 준다. */
+  .shop-gallery:not([data-single]) img {
+    flex-basis: calc(100% - 28px);
+    padding-right: 4px;
+    background: none;
   }
   .shop-story {
-    gap: 40px;
-    padding: 16px 20px 40px;
+    gap: 48px;
+    padding: 24px 20px 48px;
   }
-  .shop-page-title {
-    font-size: 24px;
+  .mg-memo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
-}
-.shop-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-block: 3px;
-  margin-bottom: 20px;
-}
-.shop-filters a {
-  flex-shrink: 0;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
-  color: var(--foreground);
-}
-.shop-filters a[aria-current] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  .mg-memo img {
+    width: calc(100% + 40px);
+    max-width: none;
+    margin-inline: -20px;
+  }
+  .mg-memo h2 {
+    font-size: 26px;
+  }
+  .shop-story dt {
+    flex-basis: 104px;
+  }
+  .shop-cart-list > li {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .shop-cart-list > li > div:not(.mg-quantity) {
+    min-width: 180px;
+  }
+  .shop-cart-list .mg-quantity {
+    margin-left: 102px;
+  }
+  .mg-totals {
+    max-width: none;
+  }
+  .shop-footer {
+    width: calc(100% - 40px);
+    margin-top: 24px;
+    padding: 32px 0 40px;
+  }
 }

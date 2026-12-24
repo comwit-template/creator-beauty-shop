@@ -22,18 +22,19 @@ export function SampleCheckout() {
   if (!cart.data) return null;
   if (!cart.data.items.length)
     return (
-      <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
+      <div className="shop-section mg-order space-y-5">
         <Link href="/cart">장바구니로 돌아가기</Link>
       </div>
     );
   return (
-    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
+    <section className="shop-section mg-order space-y-5">
+      <h1 className="shop-page-title">주문서</h1>
       <OrderLines
         items={cart.data.items}
         shippingFee={cart.data.shippingFee}
+        asOf={cart.data.asOf}
       />
-      <p className="rounded-card bg-muted p-4 text-body-sm">
+      <p className="bg-muted p-4 text-body-sm">
         견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
         남아요.
       </p>

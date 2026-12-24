@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useStorefront } from "@/services/admin/state/storefront";
 import { useAdminCatalog } from "@/services/admin/state/catalog";
 import { useMedia } from "@/services/admin/state/media";
-import { type StorefrontInput } from "@/lib/storefront";
+import { creatorSchema, type StorefrontInput } from "@/lib/storefront";
+import { CreatorFields } from "./creator-fields";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
@@ -121,6 +122,31 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 height={banner.image.height}
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
+              />
+              {banner.phoneImage ? (
+                <div className="flex items-end gap-3">
+                  <img
+                    src={banner.phoneImage.thumb ?? banner.phoneImage.url}
+                    width={banner.phoneImage.width}
+                    height={banner.phoneImage.height}
+                    alt={`배너 ${index + 1} 휴대폰 사진`}
+                    className="h-28 w-auto"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      updateBanner(index, { phoneImage: undefined })
+                    }
+                  >
+                    휴대폰 사진 제거
+                  </Button>
+                </div>
+              ) : null}
+              <ImageField
+                label={banner.phoneImage ? "휴대폰 사진 바꾸기" : "휴대폰 사진"}
+                helperText="세로 4:5 사진입니다. 비우면 큰 사진을 잘라서 보여줍니다."
+                onImage={(phoneImage) => updateBanner(index, { phoneImage })}
               />
               <TextField label={`배너 ${index + 1} 설명`} required>
                 <Input
@@ -248,7 +274,9 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => updateCollection(index, { image: undefined })}
+                    onClick={() =>
+                      updateCollection(index, { image: undefined })
+                    }
                   >
                     사진 제거
                   </Button>
@@ -300,9 +328,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() =>
-                    updateCollection(index, { productIds: [] })
-                  }
+                  onClick={() => updateCollection(index, { productIds: [] })}
                 >
                   선택 초기화
                 </Button>
@@ -368,6 +394,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               />
             </section>
           )}
+          <CreatorFields
+            creator={draft.creator ?? creatorSchema.parse({})}
+            onChange={(creator) => setDraft((old) => ({ ...old, creator }))}
+          />
           <Button onClick={() => void settings.actions.save(draft)}>
             홈 콘텐츠 저장
           </Button>

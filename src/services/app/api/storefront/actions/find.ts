@@ -46,8 +46,21 @@ async function _find(): Promise<StorefrontView> {
         ).filter((product) => product !== null),
       })),
     );
+    const [week, past] = await Promise.all(
+      (["week", "past"] as const).map((sale) =>
+        catalogRepository.findAll(
+          { search: "", status: "", sale },
+          { page: 1, limit: 12 },
+          true,
+        ),
+      ),
+    );
     return {
       name: config.SHOP_NAME,
+      creator: content.creator ?? null,
+      week: week.items.map(presentProduct),
+      past: past.items.map(presentProduct),
+      asOf: Date.now(),
       banners: content.banners.filter((banner) => banner.enabled),
       collections: collections.filter((section) => section.products.length > 0),
       categories: (await catalogRepository.findCategories()).map(

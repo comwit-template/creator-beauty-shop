@@ -12,6 +12,7 @@ import {
   type OrderSummary,
   type OrderView,
   type PaymentView,
+  type RoundView,
   type Address,
   type SkuOption,
 } from "@/lib/commerce";
@@ -97,6 +98,8 @@ export const presentCategory = ({
 export function presentProduct(
   product: typeof products.$inferSelect & {
     skus: (typeof skus.$inferSelect)[];
+    rounds: RoundView[];
+    waiting?: number;
   },
 ): ProductView {
   return {
@@ -112,6 +115,9 @@ export function presentProduct(
     skus: product.skus.map(presentSku),
     priceLabel: formatPriceRange(product.skus.map((sku) => sku.price)),
     createdLabel: kstCompactDateTime(product.createdAt),
+    rounds: product.rounds,
+    asOf: Date.now(),
+    ...(product.waiting === undefined ? {} : { waiting: product.waiting }),
   };
 }
 export function presentOrder(order: typeof orders.$inferSelect): OrderSummary {
@@ -177,6 +183,7 @@ export function presentOrderDetail(
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
+      shipsOn: i.shipsOn,
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({

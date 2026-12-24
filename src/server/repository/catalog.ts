@@ -15,6 +15,7 @@ import {
 import { getDb } from "@/server/db";
 import {
   categories,
+  groupBuys,
   inventoryMovements,
   orderItems,
   products,
@@ -36,6 +37,8 @@ import {
   stamp,
   updated,
 } from "./commerce-support";
+import { roundsOf, saveRounds } from "./group-buys";
+import { waitingFor } from "./alerts";
 import { uuid } from "./id";
 import type { PageRequest } from "./types";
 
@@ -45,8 +48,15 @@ export async function findAll(
   publicOnly = false,
 ) {
   const db = await getDb();
+  const now = Date.now();
+  // 마감하지 않은 회차 가운데 가장 먼저 닫히는 시각. 회차끼리 겹치지 않으므로 여는 중이면 그 회차다.
+  const closing = sql`(select min(${groupBuys.closesAt}) from ${groupBuys} where ${groupBuys.productId} = ${products.id} and ${groupBuys.deletedAt} is null and ${groupBuys.closesAt} > ${now})`;
+  const opened = sql`exists (select 1 from ${groupBuys} where ${groupBuys.productId} = ${products.id} and ${groupBuys.deletedAt} is null and ${groupBuys.opensAt} <= ${now} and ${groupBuys.closesAt} > ${now})`;
+  const closed = sql`(select max(${groupBuys.closesAt}) from ${groupBuys} where ${groupBuys.productId} = ${products.id} and ${groupBuys.deletedAt} is null)`;
+  const past = sql`(${closing} is null and ${closed} is not null)`;
   const where = and(
     isNull(products.deletedAt),
+    filter.sale && (filter.sale === "past" ? past : sql`not ${past}`),
     filter.categoryId ? eq(products.categoryId, filter.categoryId) : undefined,
     publicOnly
       ? eq(products.status, "active")
@@ -64,7 +74,19 @@ export async function findAll(
     .select()
     .from(products)
     .where(where)
-    .orderBy(desc(products.createdAt), desc(products.id))
+    .orderBy(
+      // compareSale 과 같은 순서.
+      ...(filter.sale === "week"
+        ? [
+            sql`case when ${opened} then 0 when ${closing} is null then 1 else 2 end`,
+            sql`coalesce(${closing}, 0)`,
+          ]
+        : filter.sale === "past"
+          ? [desc(closed)]
+          : []),
+      desc(products.createdAt),
+      desc(products.id),
+    )
     .limit(pageable.limit)
     .offset(offset(pageable));
   const [total] = await db
@@ -87,9 +109,14 @@ export async function findAll(
         )
         .orderBy(asc(skus.price), asc(skus.code))
     : [];
+  const ids = rows.map((row) => row.id);
+  const rounds = await roundsOf(db, ids);
+  const waiting = publicOnly ? undefined : await waitingFor(db, ids);
   return paginate(
     rows.map((p) => ({
       ...p,
+      rounds: rounds.get(p.id)!,
+      ...(waiting ? { waiting: waiting.get(p.id) ?? 0 } : {}),
       skus: variants.filter((s) => s.productId === p.id),
     })),
     total.value,
@@ -120,7 +147,14 @@ export async function findById(id: string, publicOnly = false) {
       ),
     )
     .orderBy(asc(skus.price), asc(skus.code));
-  return { ...product, skus: variants };
+  return {
+    ...product,
+    skus: variants,
+    rounds: (await roundsOf(db, [id])).get(id)!,
+    ...(publicOnly
+      ? {}
+      : { waiting: (await waitingFor(db, [id])).get(id) ?? 0 }),
+  };
 }
 export async function save(input: ProductInput, actorId: string) {
   const db = await getDb();
@@ -148,6 +182,7 @@ export async function save(input: ProductInput, actorId: string) {
     await ensureUploaded(tx, [
       ...input.images,
       ...input.detail.scenes.map((scene) => scene.image),
+      ...(input.detail.memo.image ? [input.detail.memo.image] : []),
     ]);
     const data = {
       name: input.name,
@@ -169,6 +204,7 @@ export async function save(input: ProductInput, actorId: string) {
     );
     if (input.id) add(tx.update(products).set(data).where(eq(products.id, id)));
     else add(tx.insert(products).values({ id, ...stamp(), ...data }));
+    if (input.rounds) await saveRounds(tx, add, id, input.rounds);
     const previous = await tx.select().from(skus).where(eq(skus.productId, id));
     const matchingCodes = await tx
       .select({ id: skus.id, code: skus.code })
@@ -299,8 +335,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
-    } else
-      add(tx.insert(categories).values({ id, ...data, ...stamp() }));
+    } else add(tx.insert(categories).values({ id, ...data, ...stamp() }));
     add(audit(tx, actorId, "category.saved", id));
     return id;
   });

@@ -1,9 +1,10 @@
 import {
-  HouseIcon,
-  SearchIcon,
-  ListIcon,
-  UserRoundIcon,
-} from "@comwit/ui/icons";
+  CalendarDays,
+  House,
+  ShoppingBag,
+  Sparkle,
+  UserRound,
+} from "lucide-react";
 import type { AppTab } from "@/lib/components/ui/tab-bar";
 
 /**
@@ -12,10 +13,11 @@ import type { AppTab } from "@/lib/components/ui/tab-bar";
  * Each tab corresponds to a page.tsx under src/app/(app)/(top-level)/.
  */
 export const APP_TABS: readonly AppTab[] = [
-  { href: "/", label: "홈", icon: HouseIcon },
-  { href: "/products", label: "상품", icon: SearchIcon },
-  { href: "/cart", label: "장바구니", icon: ListIcon },
-  { href: "/account", label: "내 계정", icon: UserRoundIcon },
+  { href: "/", label: "표지", icon: House },
+  { href: "/products", label: "이번 주", icon: Sparkle },
+  { href: "/calendar", label: "달력", icon: CalendarDays },
+  { href: "/cart", label: "장바구니", icon: ShoppingBag },
+  { href: "/account", label: "내 계정", icon: UserRound },
 ];
 
 /** Tab hrefs in order, for custom rules: appTransitions(APP_TAB_PATHS, { transitions }). */

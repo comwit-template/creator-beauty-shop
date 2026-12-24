@@ -86,6 +86,61 @@ export const skus = sqliteTable(
   ],
 );
 
+/** 공동구매 일정. 상품마다 여러 번 열 수 있고, 일정이 없는 상품은 늘 판다. */
+export const groupBuys = sqliteTable(
+  "group_buys",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    opensAt: integer("opens_at", { mode: "timestamp_ms" }).notNull(),
+    closesAt: integer("closes_at", { mode: "timestamp_ms" }).notNull(),
+    /** 보내는 날. 한국 날짜 'YYYY-MM-DD'. */
+    shipsOn: text("ships_on").notNull(),
+    /** 한 사람이 살 수 있는 수량과 전체 수량. null 이면 제한하지 않는다. */
+    customerLimit: integer("customer_limit"),
+    totalLimit: integer("total_limit"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("group_buys_product_idx").on(t.productId, t.deletedAt, t.closesAt),
+    index("group_buys_period_idx").on(t.deletedAt, t.closesAt, t.opensAt),
+    check("group_buys_period_check", sql`${t.closesAt} > ${t.opensAt}`),
+    check(
+      "group_buys_limit_check",
+      sql`coalesce(${t.customerLimit}, 1) > 0 AND coalesce(${t.totalLimit}, 1) > 0`,
+    ),
+  ],
+);
+
+/** 다음에 열 때 알려 달라는 신청. 한 번 보내면 번호를 지운다. */
+export const openAlerts = sqliteTable(
+  "open_alerts",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    customerId: text("customer_id")
+      .notNull()
+      .references(() => appAuthUser.id),
+    phone: text("phone").notNull(),
+    status: text("status", {
+      enum: ["waiting", "sending", "sent", "failed", "cancelled"],
+    })
+      .notNull()
+      .default("waiting"),
+    lastError: text("last_error"),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("open_alerts_customer_uq").on(t.productId, t.customerId),
+    index("open_alerts_status_idx").on(t.status, t.productId),
+    index("open_alerts_mine_idx").on(t.customerId, t.status),
+  ],
+);
+
 export const carts = sqliteTable(
   "carts",
   {
@@ -181,6 +236,8 @@ export const orderItems = sqliteTable(
     skuId: text("sku_id")
       .notNull()
       .references(() => skus.id),
+    /** 이 상품을 산 공동구매 회차. 상시 상품이면 null. */
+    groupBuyId: text("group_buy_id").references(() => groupBuys.id),
     productName: text("product_name").notNull(),
     skuCode: text("sku_code").notNull(),
     options: text("options").notNull(),
@@ -193,6 +250,7 @@ export const orderItems = sqliteTable(
   (t) => [
     index("order_items_order_idx").on(t.orderId),
     index("order_items_sku_idx").on(t.skuId),
+    index("order_items_group_buy_idx").on(t.groupBuyId),
     check(
       "order_items_quantity_check",
       sql`${t.quantity} > 0 AND ${t.refundedQuantity} BETWEEN 0 AND ${t.quantity}`,

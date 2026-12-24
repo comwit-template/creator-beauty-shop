@@ -8,6 +8,24 @@ const cell = z.string().trim().max(40);
  * 모든 칸은 비워 둘 수 있고, 비운 칸은 화면에 나오지 않는다.
  */
 export const productDetailSchema = z.object({
+  /**
+   * 상품 이름 바로 위에 나오는 광고·공동구매 표시. 표시(예: 광고, 공동구매)와 어떤 대가를 받는지 적은 한 문장이다.
+   * 문장을 비운 공동구매 상품에는 `shopInfo.disclosure` 가 대신 나온다.
+   */
+  disclosure: z
+    .object({
+      label: z.string().trim().max(12).default(""),
+      text: z.string().trim().max(120).default(""),
+    })
+    .default({ label: "", text: "" }),
+  /** 왜 골랐는지 직접 쓴 메모. 글을 비우면 나오지 않는다. */
+  memo: z
+    .object({
+      image: imageSchema.optional(),
+      title: z.string().trim().max(60).default(""),
+      text: z.string().trim().max(1000).default(""),
+    })
+    .default({ title: "", text: "" }),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z
     .array(

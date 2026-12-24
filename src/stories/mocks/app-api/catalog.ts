@@ -1,9 +1,11 @@
 import type { CatalogAPI } from "@/services/app/api/catalog";
+import { kstDay } from "@/lib/kst";
+import { onSale } from "../commerce";
 import { list, mockApi } from "../runtime";
 export const catalog = {
-  findAll: mockApi<CatalogAPI["findAll"]>((db, filter, page) =>
+  findAll: mockApi<CatalogAPI["findAll"]>((db, { sale, ...filter }, page) =>
     list(
-      db.products.filter(
+      (sale ? onSale(db, sale) : db.products).filter(
         (p) =>
           p.status === "active" &&
           (!filter.categoryId || p.categoryId === filter.categoryId),
@@ -11,6 +13,22 @@ export const catalog = {
       filter,
       page,
     ),
+  ),
+  calendar: mockApi<CatalogAPI["calendar"]>((db, { from, to }) =>
+    db.products
+      .flatMap((product) =>
+        product.rounds.map((round) => ({
+          productId: product.id,
+          name: product.name,
+          image: product.images[0] ?? null,
+          round,
+        })),
+      )
+      .filter(
+        ({ round }) =>
+          kstDay(new Date(round.closesAt)) >= from &&
+          kstDay(new Date(round.opensAt)) <= to,
+      ),
   ),
   // 실제 API 와 같이 없는 상품은 null (상세의 not-found 분기).
   find: mockApi<CatalogAPI["find"]>(

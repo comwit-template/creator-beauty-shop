@@ -1,12 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { productDetailSchema } from "@/lib/commerce";
+import { canBuy, productDetailSchema, saleAt } from "@/lib/commerce";
 import {
   sampleCart,
   sampleCatalog,
   sampleData,
   sampleOrders,
 } from "@/lib/sample-shop";
+import { storefrontSchema } from "@/lib/storefront";
 import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
 
@@ -28,6 +29,10 @@ beforeEach(() => browser());
 afterEach(() => vi.unstubAllGlobals());
 
 const { products, categories, home } = sampleData;
+/** 지금 살 수 있는 견본 상품. */
+const open = home.week.find((product) =>
+  canBuy(saleAt(product.rounds, Date.now())),
+)!;
 
 it("links every banner, section, category and swatch to something that exists", async () => {
   const links = [
@@ -61,6 +66,16 @@ it("has every picture file and stays inside the limits of the admin form", () =>
   );
   for (const detail of JSON.parse(absolute))
     expect(productDetailSchema.parse(detail)).toEqual(detail);
+  expect(
+    storefrontSchema.shape.creator.parse(
+      JSON.parse(
+        JSON.stringify(home.creator).replaceAll(
+          '"/sample/',
+          '"https://assets.invalid/',
+        ),
+      ),
+    ),
+  ).toBeTruthy();
 });
 
 it("filters by category and searches names without spaces", async () => {
@@ -75,8 +90,8 @@ it("filters by category and searches names without spaces", async () => {
   expect((await find(first.name.replaceAll(" ", ""))).map((p) => p.id)).toEqual(
     [first.id],
   );
-  expect(await find("", first.categoryId!)).toEqual(
-    products.filter((p) => p.categoryId === first.categoryId),
+  expect((await find("", first.categoryId!)).map((p) => p.id)).toEqual(
+    products.filter((p) => p.categoryId === first.categoryId).map((p) => p.id),
   );
   expect(await sampleCatalog.find("없는 상품")).toBeNull();
 });
@@ -88,22 +103,22 @@ it.each([
   "keeps the cart and orders in the browser when storage is %s",
   async (_name, blocked) => {
     browser(blocked);
-    await sampleCart.setQuantity(products[0].skus[0].id, 2);
+    await sampleCart.setQuantity(open.skus[0].id, 2);
     const cart = await sampleCart.find();
     expect(cart.items).toMatchObject([
-      { productId: products[0].id, quantity: 2, purchasable: true },
+      { productId: open.id, quantity: 2, purchasable: true },
     ]);
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
-    await expect(
-      sampleCart.setQuantity(products[0].skus[0].id, 1000),
-    ).rejects.toThrow("까지 담을 수 있어요");
+    await expect(sampleCart.setQuantity(open.skus[0].id, 1000)).rejects.toThrow(
+      "까지 담을 수 있어요",
+    );
 
     const id = await sampleOrders.place();
     expect((await sampleCart.find()).items).toEqual([]);
     expect(await sampleOrders.find(id)).toMatchObject({
       total: cart.total,
       paymentLabel: "결제 없음",
-      items: [{ name: products[0].name, quantity: 2 }],
+      items: [{ name: open.name, quantity: 2 }],
     });
     await expect(sampleOrders.place()).rejects.toThrow("장바구니");
   },

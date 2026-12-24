@@ -31,9 +31,9 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
+- Until then, change products, group-buy dates, memos, covers and the creator profile in
   `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
-  opening hours and business details in `src/lib/shop-info.ts`.
+  disclosure line, delivery note and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 내 공구몰에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 이름이나 채널 이름:
+  > 인스타그램·유튜브 주소:
+  > 이번에 팔 상품과 가격:
+  > 여는 날, 마감일, 보내는 날:
+  > 상품마다 직접 써 본 한마디:
+  > 배송비와 교환·반품 기준:
+  > 사업자 정보와 통신판매업 신고번호:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -63,12 +64,24 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
 
-## First shop request
+## Group buys (공동구매)
 
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
+- A round is one `group_buys` row: opens, closes, ships, per-customer limit, total limit.
+  A product without rounds is always on sale; with rounds it sells only while one is open.
+- `saleAt` in `src/lib/commerce/group-buy.ts` is the only place that decides open or closed.
+  The server, the screens and the sample all call it. Never compare dates in a component.
+- `requireOpen` in `src/server/repository/group-buys.ts` is the check that counts. It runs
+  inside `atomic` for the cart and for orders. An order expires no later than its rounds
+  close, so payment stops at closing time too.
+- Times are stored in UTC and written, read and shown in Korean time through
+  `src/lib/kst.ts`. Never build a date from a local `Date` constructor.
+- Screens take the time from `useNow(asOf)`: the first paint uses the server's time, then the
+  clock runs, so a page left open flips by itself.
+- Sample rounds are day offsets from today (`rounds: [{ days: [-1, 3, 7] }]`), so
+  `sampleData` is computed on every read. Do not cache it in a module variable.
+- The commission or sponsorship line stays directly above the product name
+  (`Disclosure`). Do not move it below the price or into the page body. Never invent
+  buyer counts, remaining quantity, discount rates, reviews or follower counts.
 
 ## Development Flow
 
@@ -278,8 +291,8 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): disclosure,
+memo, scenes, swatches, facts, table, notice. A home section with an `image` shows it large beside its
 products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 

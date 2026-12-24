@@ -31,6 +31,8 @@ export type MockData = {
   notifications: NotificationView[];
   movements: Record<string, MovementView[]>;
   cart: Record<string, number>;
+  /** 알림을 신청한 상품 id. */
+  alerts: string[];
   settings: SettingsView;
   dashboard: DashboardView;
   appUser: User | null;
@@ -54,6 +56,7 @@ export function createMockData(): MockData {
     customers: [customer],
     movements: {},
     cart: { [product.skus[0].id]: 2 },
+    alerts: [],
     storefront: emptyStorefront(),
     settings,
     dashboard,

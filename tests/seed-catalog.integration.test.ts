@@ -8,7 +8,8 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
-import { sampleData } from "@/lib/sample-shop";
+import { sampleCatalog, sampleData } from "@/lib/sample-shop";
+import { addDays, kstDay } from "@/lib/kst";
 
 const context = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
@@ -27,6 +28,7 @@ import { samplePhotos, seedCatalog } from "../scripts/seed/catalog";
 import { catalogRepository, storefrontRepository } from "@/server/repository";
 import { presentProduct } from "@/server/commerce/presenters";
 import { find } from "@/services/app/api/storefront/actions/find";
+import { calendar } from "@/services/app/api/catalog/actions/calendar";
 import { storefrontSchema } from "@/lib/storefront";
 
 let dir: string;
@@ -75,10 +77,19 @@ async function visible(view: unknown) {
     slugs.set(id, slug);
     for (const sku of skus) slugs.set(sku.id, sku.code);
   }
+  for (const { slug, rounds } of await allProducts())
+    rounds.forEach((round, index) => slugs.set(round.id, `${slug}-${index}`));
   let text = JSON.stringify(view).replaceAll(STORED, "/sample/");
   for (const [id, slug] of slugs) text = text.replaceAll(id, slug);
+  // 견본 회차의 이름도 같은 모양(상품-순서)으로 맞춘다.
+  for (const { slug, rounds } of sampleData.products)
+    rounds.forEach((round, index) => {
+      text = text.replaceAll(`"${round.id}"`, `"${slug}-${index}"`);
+    });
   return JSON.parse(text, (key, value) =>
-    ["width", "height", "createdLabel"].includes(key) ? undefined : value,
+    ["width", "height", "createdLabel", "asOf"].includes(key)
+      ? undefined
+      : value,
   );
 }
 const allProducts = async () =>
@@ -96,10 +107,17 @@ it("moves the whole sample shop so the live screens show the same content", asyn
     added: products.length,
     homeKept: false,
   });
-  // 배너, 진열, 카테고리, 순서, 상세페이지, 가격, 재고, 연결 주소까지 모두 같아야 한다.
+  // 배너, 진열, 카테고리, 순서, 상세페이지, 메모, 공구 일정, 가격, 재고, 연결 주소까지 모두 같아야 한다.
   expect(await visible(await find())).toEqual(await visible(home));
   expect(await visible((await allProducts()).map(presentProduct))).toEqual(
     await visible(products),
+  );
+  const range = {
+    from: addDays(kstDay(new Date()), -60),
+    to: kstDay(new Date()),
+  };
+  expect(await visible(await calendar(range))).toEqual(
+    await visible(await sampleCatalog.calendar(range)),
   );
   // 옮긴 홈을 관리자에서 그대로 다시 저장할 수 있어야 한다.
   const saved = storefrontSchema.parse(

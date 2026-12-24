@@ -46,14 +46,18 @@ export function CheckoutSection() {
     );
   if (!items.length)
     return (
-      <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
+      <div className="shop-section mg-order space-y-5">
         <Link href="/cart">장바구니로 돌아가기</Link>
       </div>
     );
   return (
-    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
-      <OrderLines items={items} shippingFee={shipping} />
+    <section className="shop-section mg-order space-y-5">
+      <h1 className="shop-page-title">주문서</h1>
+      <OrderLines
+        items={items}
+        shippingFee={shipping}
+        asOf={cart.data?.asOf ?? 0}
+      />
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
       ) : !widget.data ? (

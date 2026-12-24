@@ -23,7 +23,12 @@ import {
   ReferenceValue,
   DateValue,
 } from "@/services/admin/_components/commerce";
-import type { OrderView, RefundInput, ShipmentInput } from "@/lib/commerce";
+import {
+  longDay,
+  type OrderView,
+  type RefundInput,
+  type ShipmentInput,
+} from "@/lib/commerce";
 import { RefundForm } from "./refund-form";
 import { ShipmentForm } from "./shipment-form";
 export type OrderDetailsProps = {
@@ -108,6 +113,7 @@ export function OrderDetails(props: OrderDetailsProps) {
                 <p className="text-body-sm font-semibold">{item.name}</p>
                 <div className="flex items-center gap-2 text-caption text-muted-foreground">
                   <span>{item.optionLabel}</span>
+                  {item.shipsOn && <span>{longDay(item.shipsOn)} 보냄</span>}
                   <ReferenceValue value={item.skuCode}>SKU</ReferenceValue>
                 </div>
               </div>

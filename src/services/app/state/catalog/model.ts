@@ -1,4 +1,9 @@
-import { model, query, type QuerySeedContext } from "@comwit/state";
+import {
+  keepPreviousData,
+  model,
+  query,
+  type QuerySeedContext,
+} from "@comwit/state";
 import { catalog as api, storefront } from "../source";
 import {
   emptyPage,
@@ -6,8 +11,10 @@ import {
   type OrderView,
   type MovementView,
   type CategoryView,
+  type CalendarEntry,
 } from "@/lib/commerce";
 import type { Pageable } from "@/server/repository/types";
+import type { CalendarRange } from "@/services/app/api/catalog";
 import type { DomainState, ListArgs } from "./types";
 export const domain = model<DomainState>({
   home: query({ initialData: null, queryFn: () => storefront.find() }),
@@ -27,9 +34,18 @@ export const domain = model<DomainState>({
     queryFn: (id) => api.find(id),
     seed: (id, { state }: QuerySeedContext<DomainState>) =>
       state.list.data.items.find((product) => product.id === id) ??
-      state.home.data?.collections
-        .flatMap((section) => section.products)
-        .find((product) => product.id === id),
+      [
+        ...(state.home.data?.week ?? []),
+        ...(state.home.data?.past ?? []),
+        ...(state.home.data?.collections ?? []).flatMap(
+          (section) => section.products,
+        ),
+      ].find((product) => product.id === id),
+  }),
+  calendar: query<CalendarEntry[], CalendarRange>({
+    initialData: [],
+    queryFn: (range) => api.calendar(range),
+    placeholderData: keepPreviousData,
   }),
   categories: query<CategoryView[]>({
     initialData: [],

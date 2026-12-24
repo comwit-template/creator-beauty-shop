@@ -1,5 +1,21 @@
-import { formatMoney, type CartView } from "@/lib/commerce";
+import {
+  compareSale,
+  formatMoney,
+  inSaleFilter,
+  type CartView,
+  type SaleFilter,
+} from "@/lib/commerce";
 import type { MockData } from "./data";
+
+/** 실제 목록과 같은 기준과 순서로 이번 주와 지난 공구를 나눈다. */
+export const onSale = (db: MockData, filter: SaleFilter, now = Date.now()) =>
+  db.products
+    .filter(
+      (product) =>
+        product.status === "active" &&
+        inSaleFilter(product.rounds, now, filter),
+    )
+    .toSorted((a, b) => compareSale(a.rounds, b.rounds, now));
 
 export function cartView(db: MockData, quantities = db.cart): CartView {
   const items: CartView["items"] = [];
@@ -21,6 +37,8 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
             product.status === "active" &&
             sku.active &&
             sku.available >= quantity,
+          rounds: product.rounds,
+          limit: Math.min(99, sku.available),
         });
     }
   }
@@ -34,6 +52,7 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
       : db.settings.shippingFee;
   return {
     items,
+    asOf: Date.now(),
     subtotal,
     shippingFee,
     total: subtotal + shippingFee,

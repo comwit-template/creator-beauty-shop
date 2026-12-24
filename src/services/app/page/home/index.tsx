@@ -1,20 +1,18 @@
 "use client";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { HomeContent } from "./content";
-export { NewArrivals } from "./new-arrivals";
-export { NewArrivalsSkeleton } from "./skeleton";
-export default function Home({ newArrivals }: { newArrivals: ReactNode }) {
+export default function Home() {
   return (
     <AppScreen>
       <Suspense
         fallback={
-          <div className="shop-loading" role="status">
-            상품을 불러오는 중…
+          <div className="mg-cover" data-empty role="status">
+            <span className="sr-only">상품을 불러오는 중…</span>
           </div>
         }
       >
-        <HomeContent newArrivals={newArrivals} />
+        <HomeContent />
       </Suspense>
     </AppScreen>
   );

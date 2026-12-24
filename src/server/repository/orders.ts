@@ -16,6 +16,7 @@ import {
 import { getDb } from "@/server/db";
 import {
   auditLogs,
+  groupBuys,
   inventoryMovements,
   inventoryReservations,
   orderItems,
@@ -37,6 +38,7 @@ import {
   updated,
   type Executor,
 } from "./commerce-support";
+import { requireOpen } from "./group-buys";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
 import type { PageRequest } from "./types";
@@ -85,7 +87,11 @@ export async function findById(id: string, customerId?: string) {
   ensure(order, "주문을 찾을 수 없습니다.", "NOT_FOUND");
   const [items, paymentRows, refundRows, shipmentRows, history] =
     await Promise.all([
-      db.select().from(orderItems).where(eq(orderItems.orderId, id)),
+      db
+        .select({ item: orderItems, shipsOn: groupBuys.shipsOn })
+        .from(orderItems)
+        .leftJoin(groupBuys, eq(groupBuys.id, orderItems.groupBuyId))
+        .where(eq(orderItems.orderId, id)),
       db.select().from(payments).where(eq(payments.orderId, id)),
       db
         .select()
@@ -102,7 +108,7 @@ export async function findById(id: string, customerId?: string) {
     ]);
   return {
     ...order,
-    items,
+    items: items.map(({ item, shipsOn }) => ({ ...item, shipsOn })),
     payment: paymentRows[0] ?? null,
     refunds: refundRows,
     shipment: shipmentRows[0] ?? null,
@@ -168,6 +174,19 @@ export async function create(
       rows.length === input.items.length,
       "판매 중인 SKU만 주문할 수 있습니다.",
     );
+    // 공동구매 상품은 지금 열린 회차에서만, 한도 안에서만 주문을 받는다.
+    const rounds = await requireOpen(
+      tx,
+      input.items.map((item) => {
+        const { product } = rows.find((r) => r.sku.id === item.skuId)!;
+        return {
+          productId: product.id,
+          name: product.name,
+          quantity: item.quantity,
+        };
+      }),
+      customer.id,
+    );
     let subtotal = 0;
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
@@ -193,8 +212,12 @@ export async function create(
       "결제 금액이 변경됐습니다. 장바구니를 새로고침해 주세요.",
     );
     const id = uuid();
+    // 마감 시각까지 결제를 시작하지 않으면 주문이 만료된다. 그래서 마감 뒤에는 결제도 되지 않는다.
     const expiresAt = new Date(
-      Date.now() + settings.reservationMinutes * 60_000,
+      Math.min(
+        Date.now() + settings.reservationMinutes * 60_000,
+        ...[...rounds.values()].map((round) => Date.parse(round.closesAt)),
+      ),
     );
     const order: typeof orders.$inferSelect = {
       id,
@@ -235,6 +258,7 @@ export async function create(
           id: uuid(),
           orderId: id,
           skuId: item.skuId,
+          groupBuyId: rounds.get(row.product.id)?.id ?? null,
           productName: row.product.name,
           skuCode: row.sku.code,
           options: row.sku.options,

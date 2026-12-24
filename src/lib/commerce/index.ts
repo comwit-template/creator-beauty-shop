@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
+import { roundsSchema } from "./group-buy";
 import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
 export const entityId = z.string().uuid();
@@ -32,6 +33,8 @@ export const productSchema = z
     status: z.enum(["draft", "active", "archived"]),
     images: z.array(imageSchema).max(10).default([]),
     detail: productDetailSchema.default(emptyProductDetail),
+    /** 공동구매 일정. 보내지 않으면 저장된 일정을 그대로 두고, 빈 배열이면 늘 파는 상품이 된다. */
+    rounds: roundsSchema.optional(),
     skus: z
       .array(
         z.object({
@@ -179,6 +182,8 @@ export const listFilterSchema = z.object({
   categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
   status: z.string().max(40).default(""),
+  /** 이번 주(열렸거나 곧 열리는 상품)와 지난 공구(마감한 상품). 비우면 모두. */
+  sale: z.enum(["week", "past"]).optional(),
 });
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -206,7 +211,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
@@ -219,4 +224,6 @@ export {
   productDetailSchema,
   type ProductDetail,
 } from "./product-detail";
+export * from "./group-buy";
+export { alertSchema, type AlertInput } from "./alert";
 export type * from "./types";

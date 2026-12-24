@@ -1,5 +1,6 @@
 import type { ImageAsset } from "@/lib/image";
 import type { Address, SkuOption } from "./index";
+import type { RoundView } from "./group-buy";
 import type { ProductDetail } from "./product-detail";
 export type SkuView = {
   id: string;
@@ -24,6 +25,12 @@ export type ProductView = {
   images: ImageAsset[];
   detail: ProductDetail;
   skus: SkuView[];
+  /** 공동구매 일정. 비어 있으면 늘 파는 상품이다. */
+  rounds: RoundView[];
+  /** 이 내용을 만든 시각. 화면이 처음 그릴 때 서버와 같은 때를 기준으로 삼는다. */
+  asOf: number;
+  /** 다음에 열 때 알려 달라고 신청한 사람 수. 관리자에게만 준다. */
+  waiting?: number;
   priceLabel: string;
   createdLabel: string;
 };
@@ -79,6 +86,8 @@ export type OrderView = OrderSummary & {
     refundedQuantity: number;
     refundableQuantity: number;
     image: ImageAsset | null;
+    /** 공동구매 상품을 보내는 날(한국 날짜). */
+    shipsOn?: string | null;
   }[];
   payment: PaymentView | null;
   refunds: {
@@ -158,7 +167,11 @@ export type CartView = {
     unitPrice: number;
     priceLabel: string;
     purchasable: boolean;
+    rounds: RoundView[];
+    /** 지금 담을 수 있는 가장 많은 수. 재고와 공구 수량 한도 가운데 작은 쪽이다. */
+    limit: number;
   }[];
+  asOf: number;
   subtotal: number;
   shippingFee: number;
   total: number;

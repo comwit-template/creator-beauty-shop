@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
+import { SearchIcon } from "@comwit/ui/icons";
 import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Input } from "@/lib/components/ui/input";
@@ -11,14 +12,16 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { ProductList } from "./product-list";
 import { ProductListSkeleton } from "./skeleton";
 
+/** 이번 주(`/products`)와 지난 공구(`/products?when=past`). 카테고리와 검색은 두 목록에서 함께 쓴다. */
 export function Catalog({ params }: { params: URLSearchParams }) {
   const router = useRouter();
   const categories = useCatalog((s) => s.categories.suspend());
+  const past = params.get("when") === "past";
   const categoryId = params.get("category");
   const selected = categories.data.find((c) => c.id === categoryId);
   const search = params.get("search") ?? "";
 
-  function changeFilter(key: "category" | "search", value: string) {
+  function change(key: "when" | "category" | "search", value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -30,44 +33,67 @@ export function Catalog({ params }: { params: URLSearchParams }) {
 
   return (
     <>
-      <h1 className="shop-page-title">{selected?.name ?? text.allProducts}</h1>
-      <form
-        className="shop-search"
-        key={search}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = new FormData(event.currentTarget).get("search");
-          router.push(changeFilter("search", String(value ?? "").trim()));
-        }}
-      >
-        <Input
-          name="search"
-          defaultValue={search}
-          maxLength={120}
-          aria-label={text.searchProducts}
-          placeholder={text.searchProducts}
-        />
-        <Button type="submit">{text.search}</Button>
-      </form>
-      {categories.data.length > 0 && (
-        <nav className="shop-filters" aria-label={text.categories}>
-          <Link
-            href={changeFilter("category", "")}
-            aria-current={!categoryId ? "page" : undefined}
-          >
-            {text.allCategories}
-          </Link>
-          {categories.data.map((c) => (
+      <nav className="mg-when" aria-label="공구 시기">
+        <Link
+          href={change("when", "")}
+          aria-current={!past ? "page" : undefined}
+        >
+          {text.thisWeek}
+        </Link>
+        <Link
+          href={change("when", "past")}
+          aria-current={past ? "page" : undefined}
+        >
+          {text.past}
+        </Link>
+      </nav>
+      <h1 className="sr-only">{past ? text.past : text.thisWeek}</h1>
+      <div className="mg-filter-row">
+        {categories.data.length > 0 && (
+          <nav className="shop-filters" aria-label={text.categories}>
             <Link
-              key={c.id}
-              href={changeFilter("category", c.id)}
-              aria-current={categoryId === c.id ? "page" : undefined}
+              href={change("category", "")}
+              aria-current={!categoryId ? "page" : undefined}
             >
-              {c.name}
+              {text.allCategories}
             </Link>
-          ))}
-        </nav>
-      )}
+            {categories.data.map((c) => (
+              <Link
+                key={c.id}
+                href={change("category", c.id)}
+                aria-current={categoryId === c.id ? "page" : undefined}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <form
+          className="shop-search"
+          key={search}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = new FormData(event.currentTarget).get("search");
+            router.push(change("search", String(value ?? "").trim()));
+          }}
+        >
+          <Input
+            name="search"
+            defaultValue={search}
+            maxLength={120}
+            aria-label={text.searchProducts}
+            placeholder={text.searchProducts}
+          />
+          <Button
+            type="submit"
+            size="icon"
+            variant="ghost"
+            aria-label={text.search}
+          >
+            <SearchIcon />
+          </Button>
+        </form>
+      </div>
       {categoryId && !selected ? (
         <EmptyState title={text.empty} />
       ) : (

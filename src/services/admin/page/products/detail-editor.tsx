@@ -41,7 +41,8 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { disclosure, memo, scenes, swatches, facts, table, notice } =
+    draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -53,6 +54,84 @@ export function DetailEditor({
 
   return (
     <div className="space-y-8">
+      <Group title="광고·공동구매 표시">
+        <div className="grid gap-3 sm:grid-cols-[1fr_3fr]">
+          <TextField label="표시">
+            <Input
+              placeholder="광고"
+              maxLength={12}
+              value={disclosure.label}
+              onChange={(event) =>
+                update({
+                  disclosure: { ...disclosure, label: event.target.value },
+                })
+              }
+            />
+          </TextField>
+          <TextField
+            label="받은 대가"
+            helperText="상품 이름 위에 나옵니다. 비우면 공동구매 수수료 문장이 나옵니다."
+          >
+            <Input
+              placeholder="제품과 광고비를 받고 소개해요."
+              maxLength={120}
+              value={disclosure.text}
+              onChange={(event) =>
+                update({
+                  disclosure: { ...disclosure, text: event.target.value },
+                })
+              }
+            />
+          </TextField>
+        </div>
+      </Group>
+
+      <Group title="왜 골랐는지">
+        <TextField label="메모 제목">
+          <Input
+            maxLength={60}
+            value={memo.title}
+            onChange={(event) =>
+              update({ memo: { ...memo, title: event.target.value } })
+            }
+          />
+        </TextField>
+        <TextField label="메모">
+          <Textarea
+            rows={5}
+            maxLength={1000}
+            value={memo.text}
+            onChange={(event) =>
+              update({ memo: { ...memo, text: event.target.value } })
+            }
+          />
+        </TextField>
+        {memo.image ? (
+          <div className="flex items-end gap-3">
+            <img
+              src={memo.image.thumb ?? memo.image.url}
+              width={memo.image.width}
+              height={memo.image.height}
+              alt="메모 사진"
+              className="size-24 object-cover"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => update({ memo: { ...memo, image: undefined } })}
+            >
+              사진 제거
+            </Button>
+          </div>
+        ) : null}
+        <ImageField
+          label={memo.image ? "메모 사진 바꾸기" : "메모 사진"}
+          helperText="정사각형 사진이 잘 맞습니다. 사진이 있는 메모는 홈에도 나옵니다."
+          onImage={(image) => update({ memo: { ...memo, image } })}
+        />
+      </Group>
+
       <Group title="큰 사진과 글">
         {scenes.map((scene, index) => (
           <div key={scene.image.url + index} className="flex gap-4">
@@ -160,8 +239,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -268,7 +346,9 @@ export function DetailEditor({
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>
