@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { EmptyState } from "@/lib/components/ui/empty-state";
+import { CreatorPhoto } from "@/services/app/_components/creator-photo";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { useCatalog } from "@/services/app/state/catalog";
 
@@ -26,14 +27,7 @@ function Creator() {
   const [first, ...rest] = creator.text.split(/\n{2,}/);
   return (
     <article className="mg-about">
-      {creator.image && (
-        <img
-          src={creator.image.url}
-          width={creator.image.width}
-          height={creator.image.height}
-          alt={creator.name}
-        />
-      )}
+      <CreatorPhoto image={creator.image} alt={creator.name} />
       <div>
         <h1>{creator.headline || creator.name}</h1>
         <p>{first}</p>
@@ -49,22 +43,14 @@ function Creator() {
           </ul>
         )}
       </div>
-      {rest.length > 0 && (
+      {(rest.length > 0 || creator.second) && (
         <div className="mg-about-rest">
           <div>
             {rest.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          {creator.second && (
-            <img
-              src={creator.second.url}
-              width={creator.second.width}
-              height={creator.second.height}
-              alt=""
-              loading="lazy"
-            />
-          )}
+          <CreatorPhoto image={creator.second} />
         </div>
       )}
     </article>

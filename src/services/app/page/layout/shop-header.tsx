@@ -23,7 +23,7 @@ function StoreNavigation({ showMenu }: { showMenu: boolean }) {
     <header className="shop-header" data-home={home || undefined}>
       {showMenu ? (
         <nav aria-label="쇼핑 메뉴">
-          <Link href="/products">이번 주</Link>
+          <Link href="/products">이번 공구</Link>
           <Link href="/calendar">공구 달력</Link>
           <Link href="/products?when=past">지난 공구</Link>
           <Link href="/about">소개</Link>

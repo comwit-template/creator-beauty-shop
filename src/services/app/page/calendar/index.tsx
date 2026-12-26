@@ -105,22 +105,22 @@ function Agenda({ day, entries }: { day: string; entries: CalendarEntry[] }) {
   const groups: [string, CalendarEntry[], (entry: CalendarEntry) => string][] =
     [
       [
-        "열어요",
+        "판매 시작",
         entries.filter((entry) => opening(entry) === day),
         ({ round }) => kstTime(new Date(round.opensAt)),
       ],
       [
-        "마감해요",
+        "마감",
         entries.filter((entry) => closing(entry) === day),
         ({ round }) => kstTime(new Date(round.closesAt)),
       ],
       [
-        "보내요",
+        "발송 예정",
         entries.filter(({ round }) => round.shipsOn === day),
         () => "",
       ],
       [
-        "열려 있어요",
+        "판매 기간",
         entries.filter((entry) => opening(entry) < day && closing(entry) > day),
         () => "",
       ],
@@ -129,7 +129,7 @@ function Agenda({ day, entries }: { day: string; entries: CalendarEntry[] }) {
   return (
     <aside className="mg-agenda" aria-live="polite">
       <h2>{longDay(day)}</h2>
-      {shown.length === 0 && <p>이날은 공구 일정이 없어요.</p>}
+      {shown.length === 0 && <p>이날은 공구 일정이 없습니다.</p>}
       {shown.map(([title, items, when]) => (
         <section key={title}>
           <h3>{title}</h3>

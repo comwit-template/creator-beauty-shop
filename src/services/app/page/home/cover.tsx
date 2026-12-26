@@ -16,7 +16,7 @@ export function Cover({
 }: {
   banners: StorefrontView["banners"];
   /** 이번 표지가 걸려 있는 기간. */
-  period: [from: string, to: string];
+  period?: [from: string, to: string];
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -86,11 +86,14 @@ export function Cover({
             </span>
           ))}
         </h1>
-        <p className="mg-period">
-          {shortDay(period[0])}
-          <span aria-label="부터"> — </span>
-          {shortDay(period[1])}
-        </p>
+        {period && (
+          <p className="mg-period">
+            <span className="mg-period-label">이번 공구 일정</span>
+            {shortDay(period[0])}
+            <span aria-label="부터"> — </span>
+            {shortDay(period[1])}
+          </p>
+        )}
         <p className="mg-cover-disclosure">
           {shopInfo.disclosureLabel}
           <br />
@@ -99,10 +102,10 @@ export function Cover({
       </div>
       {banner && (
         <div className="mg-cover-line">
-          {banner.title && (
-            <Link href={banner.href} tabIndex={-1} aria-hidden="true">
-              <b>{banner.title}</b>
-              {banner.text}
+          {(banner.title || banner.text) && (
+            <Link href={banner.href}>
+              {banner.text && <b>{banner.title}</b>}
+              {banner.text || banner.title}
             </Link>
           )}
           {banners.length > 1 && (

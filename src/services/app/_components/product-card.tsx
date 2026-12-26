@@ -17,7 +17,11 @@ export function ProductCard({
   const image = product.images[0];
   const now = useNow(product.asOf);
   const sale = saleAt(product.rounds, now);
-  const label = saleLabel(sale, now);
+  const label =
+    (sale.state === "open" || sale.state === "always") &&
+    !product.skus.some((sku) => sku.active && sku.available > 0)
+      ? "품절"
+      : saleLabel(sale, now, "short");
   const disclosed = disclosureOf(product);
   return (
     <Link

@@ -219,8 +219,15 @@ form [class*="h-10"] {
   font-size: 20px;
   font-variant-numeric: lining-nums;
 }
+.mg-period-label {
+  margin-right: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  vertical-align: middle;
+}
 .mg-cover-disclosure {
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -312,6 +319,10 @@ form [class*="h-10"] {
   margin-top: 4px;
   font-size: 13px;
   color: var(--ink-soft);
+}
+.mg-card[data-state="open"] .mg-card-when {
+  color: var(--plum);
+  font-weight: 550;
 }
 .mg-card[data-state="closed"] .mg-card-photo img {
   opacity: 0.62;
@@ -661,10 +672,11 @@ button.mg-day:hover,
   margin-top: 56px;
   background: var(--haze);
 }
-.mg-letter img {
+.mg-portrait {
+  display: block;
   width: 100%;
-  height: 100%;
-  max-height: 760px;
+  aspect-ratio: 4 / 5;
+  height: auto;
   object-fit: cover;
   object-position: 50% 20%;
 }
@@ -688,9 +700,13 @@ button.mg-day:hover,
   align-items: end;
   line-height: 1.9;
 }
-.mg-about img {
-  width: 100%;
-  height: auto;
+span.mg-portrait {
+  border: 1px solid #dedce0;
+  background: #f7f7f8;
+}
+.mg-letter .mg-portrait {
+  max-width: 608px;
+  justify-self: end;
 }
 .mg-about h1 {
   margin-bottom: 28px;
@@ -923,6 +939,9 @@ button.mg-day:hover,
 }
 .shop-purchase-actions > * {
   flex: 1;
+}
+.shop-purchase-actions > :last-child {
+  flex: 2;
 }
 .mg-delivery {
   margin-top: 22px;
@@ -1247,22 +1266,24 @@ button.mg-day:hover,
     min-height: 480px;
   }
   .shop-banner img {
-    height: auto;
-    min-height: 420px;
-    aspect-ratio: 4 / 5;
-    object-position: 60% 30%;
+    height: clamp(380px, 105vw, 490px);
+    object-position: 60% 20%;
   }
   .mg-masthead {
     top: calc(22px + env(safe-area-inset-top));
     left: 20px;
   }
   .mg-masthead h1 {
-    font-size: 44px;
+    font-size: clamp(33px, 9vw, 42px);
     line-height: 1;
   }
   .mg-period {
     margin-top: 12px;
     font-size: 16px;
+  }
+  .mg-period-label {
+    display: block;
+    font-size: 12px;
   }
   .mg-cover-disclosure {
     max-width: 13em;
@@ -1271,10 +1292,19 @@ button.mg-day:hover,
     line-height: 1.6;
   }
   .mg-cover-line {
-    bottom: 92px;
+    bottom: 82px;
     left: 20px;
+    flex-direction: column;
+    gap: 0;
+    align-items: start;
+    font-size: 13px;
   }
   .mg-cover-line > a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    max-width: 42vw;
+  }
+  .mg-cover-line b {
     display: none;
   }
   .mg-cover-steps {
@@ -1475,10 +1505,13 @@ button.mg-day:hover,
   .mg-about {
     gap: 28px;
   }
-  .mg-about > img {
-    width: calc(100% + 40px);
-    max-width: none;
-    margin: -44px -20px 0;
+  .mg-about .mg-portrait,
+  .mg-letter .mg-portrait {
+    width: min(42vw, 22svh);
+    justify-self: start;
+  }
+  .mg-letter .mg-portrait {
+    margin: 24px 0 0 20px;
   }
   .mg-about h1 {
     margin-bottom: 18px;
@@ -1528,6 +1561,16 @@ button.mg-day:hover,
     flex-basis: calc(100% - 28px);
     padding-right: 4px;
     background: none;
+  }
+  .mg-schedule {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .mg-schedule > p {
+    margin-bottom: 6px;
+  }
+  .mg-schedule dl > div {
+    padding: 6px 0;
   }
   .shop-story {
     gap: 48px;

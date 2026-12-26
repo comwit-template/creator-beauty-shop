@@ -137,12 +137,18 @@ export function momentLabel(value: string, now: number): string {
   return `${name} ${kstTime(date)}`;
 }
 /** 카드와 장바구니에 붙는 한 줄. */
-export function saleLabel({ state, round }: Sale, now: number): string {
+export function saleLabel(
+  { state, round }: Sale,
+  now: number,
+  style: "short" | "default" = "default",
+): string {
   if (!round) return "";
   if (state === "open") return `${momentLabel(round.closesAt, now)} 마감`;
-  if (state === "soon") return `${momentLabel(round.opensAt, now)} 열려요`;
-  if (state === "soldout") return "수량 마감";
-  return `${shortDay(kstDay(new Date(round.closesAt)))} 마감했어요`;
+  if (state === "soon")
+    return `${momentLabel(round.opensAt, now)} ${style === "short" ? "시작" : "열려요"}`;
+  if (state === "soldout")
+    return style === "short" ? "이번 공구 품절" : "수량 마감";
+  return `${shortDay(kstDay(new Date(round.closesAt)))} ${style === "short" ? "마감" : "마감했어요"}`;
 }
 
 /** 달력의 띠 하나. */

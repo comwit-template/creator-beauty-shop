@@ -50,7 +50,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
               <p>
                 {item.optionLabel} · {item.quantity}개
               </p>
-              {item.shipsOn && <p>{longDay(item.shipsOn)}에 보내요</p>}
+              {item.shipsOn && (
+                <p>
+                  {order.status === "sample" ? "견본 발송 일정" : "발송 예정일"}{" "}
+                  {longDay(item.shipsOn)}
+                </p>
+              )}
               <strong>{item.priceLabel}</strong>
             </div>
           </li>
@@ -66,15 +71,19 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div data-total>
-          <dt>총 결제금액</dt>
+          <dt>
+            {order.status === "sample" ? "견본 주문 합계" : "총 결제금액"}
+          </dt>
           <dd>{order.totalLabel}</dd>
         </div>
-        <div>
-          <dt>배송지</dt>
-          <dd>
-            {order.address.address} {order.address.detail}
-          </dd>
-        </div>
+        {order.status !== "sample" && (
+          <div>
+            <dt>배송지</dt>
+            <dd>
+              {order.address.address} {order.address.detail}
+            </dd>
+          </div>
+        )}
         {order.shipment && (
           <div>
             <dt>배송 조회</dt>

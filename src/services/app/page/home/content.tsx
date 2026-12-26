@@ -17,6 +17,7 @@ import {
   CalendarLegend,
   RoundCalendar,
 } from "@/services/app/_components/round-calendar";
+import { CreatorPhoto } from "@/services/app/_components/creator-photo";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { useNow } from "@/services/app/_components/use-now";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -35,7 +36,7 @@ export function HomeContent() {
   // 열린 상품이 없는 주에는 다음에 여는 것, 그것도 없으면 지난 것을 표지 아래에 둔다.
   const picks = [open, soon, home.past].find((list) => list.length) ?? [];
   const rounds = open.flatMap((p) => saleAt(p.rounds, now).round ?? []);
-  const period: [string, string] = rounds.length
+  const period: [string, string] | undefined = rounds.length
     ? [
         kstDay(new Date(rounds.map((r) => r.opensAt).toSorted()[0])),
         kstDay(
@@ -47,7 +48,7 @@ export function HomeContent() {
           ),
         ),
       ]
-    : [weekStart(today), addDays(weekStart(today), 6)];
+    : undefined;
   const memos = open.filter((p) => p.detail.memo.text && p.detail.memo.image);
   return (
     <main className="shop-home">
@@ -56,7 +57,11 @@ export function HomeContent() {
         <section
           className="mg-picks"
           aria-label={
-            picks === open ? "이번 주에 고른 상품" : "다음에 여는 상품"
+            picks === open
+              ? "판매 중인 상품"
+              : picks === soon
+                ? "판매 예정 상품"
+                : "지난 공구"
           }
         >
           <ol>
@@ -72,7 +77,7 @@ export function HomeContent() {
       <TwoWeeks today={today} now={now} />
       {picks !== soon && soon.length > 0 && (
         <section className="shop-section mg-next">
-          <h2>곧 열려요</h2>
+          <h2>판매 예정</h2>
           <ul>
             {soon.slice(0, 4).map((product) => (
               <NextRow key={product.id} product={product} now={now} />
@@ -125,20 +130,14 @@ export function HomeContent() {
           </ul>
         </section>
       )}
-      {home.creator?.image && (
+      {home.creator && (home.creator.text || home.creator.headline) && (
         <section className="mg-letter">
-          <img
-            src={home.creator.image.url}
-            width={home.creator.image.width}
-            height={home.creator.image.height}
-            alt={home.creator.name}
-            loading="lazy"
-          />
+          <CreatorPhoto image={home.creator.image} alt={home.creator.name} />
           <div>
             <p className="mg-letter-line">{home.creator.headline}</p>
             <p>{home.creator.text.split("\n\n")[0]}</p>
             <Link href="/about" className="mg-more">
-              {home.creator.name || "소개"} <ArrowRightIcon />
+              {home.creator.name} 소개 <ArrowRightIcon />
             </Link>
           </div>
         </section>

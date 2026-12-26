@@ -164,3 +164,22 @@ it("refuses a detail page picture that was not uploaded", async () => {
     ),
   ).rejects.toThrow("검증이 완료된 이미지");
 });
+
+it("keeps both creator photo slots optional across upload and removal", async () => {
+  const photos = await uploaded();
+  await seedCatalog(photos);
+  const saved = storefrontSchema.parse(
+    JSON.parse((await storefrontRepository.find())!),
+  );
+  const creator = saved.creator!;
+  expect(creator.image).toBeUndefined();
+  expect(creator.second).toBeUndefined();
+  const [image, second] = Object.values(photos);
+  await storefrontRepository.save({
+    ...saved,
+    creator: { ...creator, image, second },
+  });
+  expect((await find()).creator).toMatchObject({ image, second });
+  await storefrontRepository.save(saved);
+  expect((await find()).creator).toEqual(creator);
+});

@@ -61,10 +61,11 @@ it("표지 다음에 열린 상품이 먼저 닫히는 순서로 이어지고, �
   expect(html).toContain('href="/products"');
 });
 
-it("등록한 것이 없으면 이름과 날짜만 있는 표지를 보여 주고 빈 사진을 두지 않는다", () => {
+it("등록한 것이 없으면 빈 사진과 임의의 공구 일정을 표시하지 않는다", () => {
   const html = render();
   expect(html).toContain("mg-masthead");
   expect(html).not.toContain("shop-banners");
+  expect(html).not.toContain("이번 공구 일정");
   expect(html).not.toContain("<img");
   expect(html).not.toContain("mg-picks");
 });
@@ -74,5 +75,5 @@ it("열린 상품이 없는 주에는 다음에 여는 상품을 표지 아래�
     (product) => Date.parse(product.rounds.at(-1)!.opensAt) > Date.now(),
   );
   state.home = { ...empty(), week: soon };
-  expect(render()).toContain('aria-label="다음에 여는 상품"');
+  expect(render()).toContain('aria-label="판매 예정 상품"');
 });

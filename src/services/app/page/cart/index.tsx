@@ -66,7 +66,7 @@ function CartItems({ userId }: { userId: string }) {
         <div className="shop-empty">
           <p>아직 담은 상품이 없어요.</p>
           <Button asChild size="lg">
-            <Link href="/products">이번 주 상품 보기</Link>
+            <Link href="/products">이번 공구 상품 보기</Link>
           </Button>
         </div>
       ) : (
@@ -98,19 +98,22 @@ function CartItems({ userId }: { userId: string }) {
                     <p>{item.priceLabel}</p>
                     {!canBuy(sale) ? (
                       <p className="mg-blocked">
-                        {saleLabel(sale, now)}. 빼면 주문할 수 있어요.
+                        {saleLabel(sale, now, "short")}. 장바구니에서 빼 주세요.
                       </p>
                     ) : !item.purchasable ? (
                       <p className="mg-blocked">
-                        {item.limit > 0
-                          ? `${item.limit}개까지 살 수 있어요.`
-                          : "지금 살 수 없는 상품이에요. 빼면 주문할 수 있어요."}
+                        {!item.available
+                          ? "품절입니다. 장바구니에서 빼 주세요."
+                          : item.limit > 0
+                            ? `${item.limit}개까지 주문할 수 있습니다.`
+                            : "현재 주문할 수 없습니다. 장바구니에서 빼 주세요."}
                       </p>
                     ) : (
                       sale.round && (
                         <p>
-                          {saleLabel(sale, now)} ·{" "}
-                          {shortDay(sale.round.shipsOn)} 보내요
+                          {saleLabel(sale, now, "short")}
+                          <br />
+                          {shortDay(sale.round.shipsOn)} 발송 예정
                         </p>
                       )
                     )}
@@ -155,11 +158,11 @@ function CartItems({ userId }: { userId: string }) {
             </div>
             {state.busy || !ready ? (
               <Button size="lg" disabled>
-                주문하기
+                주문서 보기
               </Button>
             ) : (
               <Button asChild size="lg">
-                <Link href="/checkout">주문하기</Link>
+                <Link href="/checkout">주문서 보기</Link>
               </Button>
             )}
           </div>

@@ -9,15 +9,15 @@ const dayAndTime = (value: string) => {
 const left = (until: number) => {
   const minutes = Math.max(1, Math.ceil(until / 60_000));
   return minutes >= 60
-    ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분 남았어요`
-    : `${minutes}분 남았어요`;
+    ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분 남음`
+    : `${minutes}분 남음`;
 };
 const heading = {
   always: "",
-  open: "지금 열려 있어요",
-  soon: "아직 열지 않았어요",
-  soldout: "이번 수량이 모두 나갔어요",
-  closed: "마감한 공동구매예요",
+  open: "판매 중",
+  soon: "판매 예정",
+  soldout: "이번 공구 품절",
+  closed: "판매 마감",
 };
 
 /** 이번(또는 지난) 회차의 여는 날, 마감, 보내는 날. 상시 상품이면 나오지 않는다. */
@@ -32,14 +32,17 @@ export function Schedule({
   if (!round) return null;
   const until = Date.parse(round.closesAt) - now;
   const rows = [
-    ["여는 날", ...dayAndTime(round.opensAt)],
+    ["판매 시작", ...dayAndTime(round.opensAt)],
     ["마감", ...dayAndTime(round.closesAt)],
-    ["보내는 날", longDay(round.shipsOn), ""],
+    ["발송 예정", longDay(round.shipsOn), ""],
   ];
   return (
     <section className="mg-schedule" data-state={state} aria-label="공구 일정">
       <p role="status">
-        {heading[state]}
+        {state === "open" &&
+        !product.skus.some((sku) => sku.active && sku.available > 0)
+          ? "품절"
+          : heading[state]}
         {state === "open" && until < 24 * 3_600_000 && (
           <span>{left(until)}</span>
         )}
@@ -55,7 +58,7 @@ export function Schedule({
         ))}
       </dl>
       {round.customerLimit !== null && (
-        <small>한 사람이 {round.customerLimit}개까지 살 수 있어요.</small>
+        <small>1인당 최대 {round.customerLimit}개</small>
       )}
     </section>
   );

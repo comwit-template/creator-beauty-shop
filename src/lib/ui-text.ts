@@ -198,7 +198,7 @@ export const adminText = {
 
 /** 제작용 슬롯 표시. 브랜드 화면 문구는 각 브랜드에서 자유롭게 정한다. */
 export const storefrontText = {
-  thisWeek: "이번 주",
+  thisWeek: "이번 공구",
   past: "지난 공구",
   allCategories: "전체",
   categories: "상품 카테고리",
@@ -209,7 +209,7 @@ export const storefrontText = {
   nextBanner: "다음 표지",
   pages: {
     home: "홈",
-    products: "이번 주",
+    products: "이번 공구",
     calendar: "공구 달력",
     about: "소개",
     "product-detail": "상품 상세",

@@ -168,8 +168,8 @@ function homeAt(now: number): StorefrontView {
     })),
     creator: {
       ...creator,
-      image: picture(creator.image),
-      second: picture(creator.second),
+      image: creator.image ? picture(creator.image) : undefined,
+      second: creator.second ? picture(creator.second) : undefined,
     },
     week: onSale(products, "week", now).slice(0, 12),
     past: onSale(products, "past", now).slice(0, 12),

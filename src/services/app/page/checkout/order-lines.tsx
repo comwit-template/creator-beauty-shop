@@ -8,6 +8,7 @@ import {
   shortDay,
   type CartView,
 } from "@/lib/commerce";
+import { sampleShop } from "@/lib/shop-mode";
 import { commerceText } from "@/lib/ui-text";
 import { useNow } from "@/services/app/_components/use-now";
 
@@ -41,7 +42,7 @@ export function OrderLines({
                   `${line.optionLabel} · `}
                 {line.quantity}개
                 {sale.round &&
-                  ` · ${canBuy(sale) ? `${shortDay(sale.round.shipsOn)} 보내요` : saleLabel(sale, now)}`}
+                  ` · ${canBuy(sale) ? `${shortDay(sale.round.shipsOn)} 발송 예정` : saleLabel(sale, now, "short")}`}
               </small>
             </span>
             <b>{formatMoney(line.unitPrice * line.quantity)}</b>
@@ -53,7 +54,9 @@ export function OrderLines({
       </div>
       {deadline && (
         <p className="text-body-sm text-soft-foreground">
-          {momentLabel(deadline, now)} 마감 전에 결제해 주세요.
+          {sampleShop
+            ? "주문 마감 " + momentLabel(deadline, now)
+            : momentLabel(deadline, now) + " 마감 전까지 결제를 마쳐 주세요."}
         </p>
       )}
     </>

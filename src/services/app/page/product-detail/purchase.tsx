@@ -59,13 +59,14 @@ export function Purchase({
     : 1;
   const blocked =
     !sku || !sku.active || cart.busy || quantity < 1 || quantity > max;
+  const optionName = product.skus[0]?.options[0]?.name || "옵션";
   const samePrice = new Set(product.skus.map((item) => item.price)).size === 1;
 
   // 열기 전, 마감, 수량 마감에는 담는 단추 대신 다음에 열 때 알림을 받는다.
   if (!canBuyNow(sale))
     return mobile ? (
       <div className="shop-buy-bar">
-        <span>{saleLabel(sale, now)}</span>
+        <span>{saleLabel(sale, now, "short")}</span>
         <AlertButton product={product} variant="default" />
       </div>
     ) : (
@@ -86,7 +87,7 @@ export function Purchase({
     <div className="shop-options">
       {!only && (
         <fieldset disabled={cart.busy}>
-          <legend>{product.skus[0]?.options[0]?.name ?? "옵션"}</legend>
+          <legend>{optionName}</legend>
           <div className="mg-options">
             {product.skus.map((item) => {
               const soldOut = !item.active || item.available < 1;
@@ -136,7 +137,7 @@ export function Purchase({
       )}
       {!me ? (
         <Button asChild size="lg">
-          <Link href="/login">로그인하고 구매하기</Link>
+          <Link href="/login">로그인하고 담기</Link>
         </Button>
       ) : (
         <div className="shop-purchase-actions">
@@ -146,14 +147,18 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button
             size="lg"
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            {sku ? "구매하기" : "옵션을 골라 주세요"}
+            {!inStock
+              ? "품절"
+              : sku
+                ? "담고 장바구니 보기"
+                : optionName + " 선택"}
           </Button>
         </div>
       )}
@@ -168,11 +173,11 @@ export function Purchase({
               담았어요. 장바구니 보기
             </Link>
           ) : (
-            saleLabel(sale, now) || product.priceLabel
+            saleLabel(sale, now, "short") || product.priceLabel
           )}
         </span>
         <Button size="lg" disabled={!inStock} onClick={() => setOpen(true)}>
-          {!inStock ? "품절" : only ? "구매하기" : "옵션 선택"}
+          {!inStock ? "품절" : only ? "수량 선택" : optionName + " 선택"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>

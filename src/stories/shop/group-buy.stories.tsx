@@ -65,17 +65,24 @@ export const Closed: Story = {
   render: () => <Detail state="closed" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("마감한 공동구매예요")).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "구매하기" })).toBeNull();
+    await expect(await canvas.findByText("판매 마감")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", {
+        name: /담고 장바구니 보기|색상 선택|수량 선택/,
+      }),
+    ).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: /알림 받기/ }));
     const form = within(document.body);
-    await userEvent.type(
-      await form.findByRole("textbox", { name: /휴대폰 번호/ }),
-      "010-0000-0000",
-    );
+    const phone = await form.findByRole("textbox", { name: /휴대폰 번호/ });
+    await userEvent.clear(phone);
+    await userEvent.type(phone, "010-0000-0000");
     await userEvent.click(form.getByRole("checkbox"));
-    await userEvent.click(form.getByRole("button", { name: "알림 신청하기" }));
-    await expect(await canvas.findByText("알림 신청했어요")).toBeVisible();
+    await userEvent.click(
+      form.getByRole("button", { name: /알림 신청하기|알림 신청 체험/ }),
+    );
+    await expect(
+      await canvas.findByRole("button", { name: /알림 신청 취소/ }),
+    ).toBeVisible();
   },
 };
 export const Soon: Story = {

@@ -83,6 +83,9 @@ describe("열리고 닫히는 시각", () => {
     expect(saleLabel(saleAt([february], now), now)).toBe(
       "2.01 (월) 10:00 열려요",
     );
+    expect(saleLabel(saleAt([february], now), now, "short")).toBe(
+      "2.01 (월) 10:00 시작",
+    );
   });
 });
 

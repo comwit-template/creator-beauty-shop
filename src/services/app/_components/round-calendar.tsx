@@ -67,7 +67,7 @@ export function RoundCalendar({
                           ) : null,
                         )}
                       <span className="sr-only">
-                        보내는 상품 {ships.length}개
+                        발송 예정 상품 {ships.length}개
                       </span>
                     </span>
                   )}
@@ -109,10 +109,14 @@ export function RoundCalendar({
                   gridColumn: `${from + 1} / ${to + 2}`,
                   gridRow: lane + 2,
                 }}
-                title={`${entry.name} · ${longDay(kstDay(new Date(entry.round.opensAt)))} ${kstTime(new Date(entry.round.opensAt))} 열고 ${longDay(kstDay(new Date(entry.round.closesAt)))} ${kstTime(new Date(entry.round.closesAt))} 마감`}
+                title={`${entry.name} · ${longDay(kstDay(new Date(entry.round.opensAt)))} ${kstTime(new Date(entry.round.opensAt))} 시작 · ${longDay(kstDay(new Date(entry.round.closesAt)))} ${kstTime(new Date(entry.round.closesAt))} 마감`}
               >
                 <span>{entry.name}</span>
-                {endsHere && to > from + 1 && <small>마감</small>}
+                {entry.round.soldOut && stateOf(entry, now) === "soldout" ? (
+                  <small>품절</small>
+                ) : (
+                  endsHere && to > from + 1 && <small>마감</small>
+                )}
               </Link>
             ))}
           </div>
@@ -125,10 +129,10 @@ export function RoundCalendar({
 export function CalendarLegend() {
   return (
     <ul className="mg-legend">
-      <li data-state="open">열려 있어요</li>
-      <li data-state="soon">곧 열려요</li>
-      <li data-state="closed">마감했어요</li>
-      <li data-state="ship">사진은 보내는 날</li>
+      <li data-state="open">판매 중</li>
+      <li data-state="soon">판매 예정</li>
+      <li data-state="closed">마감</li>
+      <li data-state="ship">사진은 발송 예정일</li>
     </ul>
   );
 }

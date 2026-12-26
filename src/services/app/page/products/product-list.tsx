@@ -62,7 +62,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
       )}
       {soon.length > 0 && (
         <section className="mg-next mg-next-list">
-          <h2>곧 열려요</h2>
+          <h2>판매 예정</h2>
           <ul>
             {soon.map((product) => (
               <NextRow key={product.id} product={product} now={now} />
